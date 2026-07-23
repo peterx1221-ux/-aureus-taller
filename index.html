@@ -7,589 +7,234 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Inter:wght@300;400;500&display=swap');
-
   :root {
-    --oro: #C9A84C;
-    --oro-bajo: #8B6A2A;
-    --fondo: #0E0E0E;
-    --superficie: #161616;
-    --borde: #2A2A2A;
-    --texto: #E8E8E8;
-    --texto-bajo: #666;
-    --verde: #4CAF78;
-    --rojo: #C94C4C;
-    --azul: #4C7FC9;
+    --oro:#C9A84C;--oro-bajo:#8B6A2A;--fondo:#0E0E0E;--superficie:#161616;
+    --borde:#2A2A2A;--texto:#E8E8E8;--texto-bajo:#666;--verde:#4CAF78;
+    --rojo:#C94C4C;--azul:#4C7FC9;
   }
-
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-
-  body {
-    background: var(--fondo);
-    color: var(--texto);
-    font-family: 'Inter', sans-serif;
-    font-weight: 300;
-    min-height: 100vh;
-    padding: 0 0 80px;
-  }
-
-  header {
-    text-align: center;
-    padding: 22px 16px 18px;
-    border-bottom: 1px solid var(--borde);
-    position: sticky; top: 0;
-    background: var(--fondo);
-    z-index: 100;
-  }
-
-  header h1 {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 1.8rem; font-weight: 600;
-    color: var(--oro); letter-spacing: 0.08em;
-  }
-
-  header p {
-    font-size: 0.67rem; color: var(--texto-bajo);
-    letter-spacing: 0.15em; text-transform: uppercase; margin-top: 2px;
-  }
-
-  .sync-dot {
-    display: inline-block; width: 7px; height: 7px;
-    border-radius: 50%; background: var(--borde);
-    margin-left: 8px; vertical-align: middle;
-    transition: background 0.3s;
-  }
-  .sync-dot.ok  { background: var(--verde); }
-  .sync-dot.err { background: var(--rojo); }
-  .sync-dot.loading { background: var(--oro); animation: pulse 1s infinite; }
-  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
-
-  .nav {
-    display: flex; border-bottom: 1px solid var(--borde);
-    background: var(--fondo);
-    position: sticky; top: 69px; z-index: 99;
-  }
-
-  .nav-btn {
-    flex: 1; padding: 12px 4px;
-    background: transparent; border: none;
-    border-bottom: 2px solid transparent;
-    color: var(--texto-bajo);
-    font-family: 'Inter', sans-serif;
-    font-size: 0.68rem; letter-spacing: 0.1em;
-    text-transform: uppercase; cursor: pointer;
-    transition: all 0.15s;
-  }
-  .nav-btn.activo { color: var(--oro); border-bottom-color: var(--oro); }
-
-  .panel {
-    display: none; padding: 18px 15px;
-    max-width: 580px; margin: 0 auto;
-    flex-direction: column; gap: 14px;
-  }
-  .panel.activo { display: flex; }
-
-  /* CARD */
-  .card {
-    background: var(--superficie);
-    border: 1px solid var(--borde);
-    border-radius: 8px; overflow: hidden;
-  }
-  .card.gold { border-color: var(--oro-bajo); }
-
-  .card-header {
-    padding: 10px 17px;
-    background: #1A1A1A;
-    font-size: 0.65rem; letter-spacing: 0.15em;
-    text-transform: uppercase; color: var(--oro);
-    border-bottom: 1px solid var(--borde);
-  }
-
-  /* FIELDS */
-  .field {
-    padding: 11px 17px;
-    border-bottom: 1px solid var(--borde);
-    display: flex; flex-direction: column; gap: 4px;
-  }
-  .field:last-child { border-bottom: none; }
-  .field label { font-size: 0.64rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--texto-bajo); }
-  .field input, .field textarea, .field select {
-    background: transparent; border: none;
-    color: var(--texto); font-family: 'Inter', sans-serif;
-    font-size: 0.88rem; outline: none; width: 100%;
-  }
-  .field input[type="date"] { color-scheme: dark; }
-  .field textarea { resize: vertical; min-height: 52px; line-height: 1.6; }
-
-  .field-row { display: grid; grid-template-columns: 1fr 1fr; }
-  .field-row .field:first-child { border-right: 1px solid var(--borde); }
-
-  /* TIPO INSTRUMENTO */
-  .tipo-selector { display: grid; grid-template-columns: repeat(3, 1fr); }
-  .tipo-btn {
-    padding: 13px 6px; background: transparent;
-    border: none; border-right: 1px solid var(--borde);
-    color: var(--texto-bajo); font-family: 'Inter', sans-serif;
-    font-size: 0.76rem; cursor: pointer;
-    transition: all 0.15s;
-    display: flex; flex-direction: column; align-items: center; gap: 5px;
-  }
-  .tipo-btn:last-child { border-right: none; }
-  .tipo-btn .icon { font-size: 1.3rem; }
-  .tipo-btn.activo { color: var(--oro); background: #1A1611; }
-
-  /* SERVICIOS */
-  .servicio {
-    display: grid; grid-template-columns: 1fr auto;
-    align-items: center;
-    padding: 10px 17px;
-    border-bottom: 1px solid var(--borde);
-    gap: 10px; transition: background 0.15s;
-  }
-  .servicio:hover { background: #1C1C1C; }
-
-  .servicio-info { display: flex; align-items: center; gap: 9px; min-width: 0; }
-
-  .servicio input[type="checkbox"] {
-    appearance: none; width: 16px; height: 16px;
-    border: 1px solid var(--borde); border-radius: 3px;
-    cursor: pointer; flex-shrink: 0; position: relative;
-    transition: all 0.15s;
-  }
-  .servicio input[type="checkbox"]:checked { background: var(--oro); border-color: var(--oro); }
-  .servicio input[type="checkbox"]:checked::after {
-    content: '✓'; position: absolute;
-    top: 50%; left: 50%; transform: translate(-50%,-50%);
-    color: #000; font-size: 10px; font-weight: 700;
-  }
-
-  .servicio-nombre {
-    font-size: 0.83rem; color: var(--texto);
-    cursor: pointer; overflow: hidden;
-    text-overflow: ellipsis; white-space: nowrap;
-  }
-
-  .servicio-horas {
-    display: flex; align-items: center; gap: 4px;
-    opacity: 0.25; transition: opacity 0.15s; flex-shrink: 0;
-  }
-  .servicio.activo .servicio-horas { opacity: 1; }
-  .servicio-horas input[type="number"] {
-    background: transparent; border: 1px solid var(--borde);
-    border-radius: 4px; color: var(--texto);
-    font-family: 'Inter', sans-serif; font-size: 0.76rem;
-    width: 46px; padding: 4px 5px; text-align: center; outline: none;
-  }
-  .servicio-horas input[type="number"]:focus { border-color: var(--oro); }
-  .servicio-horas span { font-size: 0.67rem; color: var(--texto-bajo); }
-
-  /* NOTA POR SECCIÓN */
-  .seccion-nota {
-    padding: 10px 17px;
-    border-top: 1px solid var(--borde);
-    background: #111;
-  }
-  .seccion-nota label {
-    font-size: 0.62rem; letter-spacing: 0.08em;
-    text-transform: uppercase; color: var(--texto-bajo);
-    display: block; margin-bottom: 5px;
-  }
-  .seccion-nota textarea {
-    background: transparent; border: none;
-    border-bottom: 1px solid var(--borde);
-    color: var(--texto); font-family: 'Inter', sans-serif;
-    font-size: 0.8rem; width: 100%; outline: none;
-    resize: none; height: 36px; line-height: 1.5;
-    transition: height 0.15s;
-  }
-  .seccion-nota textarea:focus {
-    height: 60px; border-bottom-color: var(--oro-bajo);
-  }
-  .seccion-nota textarea::placeholder { color: #333; }
-
-  /* CUSTOM */
-  .servicio-custom .nombre-input {
-    background: transparent; border: none;
-    border-bottom: 1px solid var(--borde);
-    color: var(--texto); font-family: 'Inter', sans-serif;
-    font-size: 0.83rem; flex: 1; padding: 2px 0; outline: none; min-width: 0;
-  }
-  .servicio-custom .nombre-input::placeholder { color: var(--texto-bajo); }
-  .servicio-custom .nombre-input:focus { border-bottom-color: var(--oro-bajo); }
-
-  /* PIEZAS */
-  .pieza-row {
-    display: grid; grid-template-columns: 1fr 78px auto auto;
-    align-items: center; gap: 7px;
-    padding: 9px 17px; border-bottom: 1px solid var(--borde);
-  }
-  .pieza-row:last-child { border-bottom: none; }
-  .pieza-row input[type="text"] {
-    background: transparent; border: none;
-    border-bottom: 1px solid var(--borde);
-    color: var(--texto); font-family: 'Inter', sans-serif;
-    font-size: 0.8rem; padding: 3px 0; outline: none; min-width: 0;
-  }
-  .pieza-row input[type="text"]:focus { border-bottom-color: var(--oro-bajo); }
-  .pieza-row input[type="number"] {
-    background: transparent; border: 1px solid var(--borde);
-    border-radius: 4px; color: var(--texto);
-    font-family: 'Inter', sans-serif; font-size: 0.76rem;
-    width: 78px; padding: 4px 6px; text-align: right; outline: none;
-  }
-  .pieza-row input[type="number"]:focus { border-color: var(--oro); }
-
-  .badge {
-    font-size: 0.6rem; padding: 3px 5px;
-    border-radius: 3px; border: 1px solid var(--borde);
-    color: var(--texto-bajo); cursor: pointer;
-    transition: all 0.15s; white-space: nowrap; user-select: none;
-  }
-  .badge.on { border-color: var(--oro-bajo); color: var(--oro); background: #1A1611; }
-
-  /* TIEMPO EXTRA */
-  .tiempo-extra {
-    display: flex; align-items: center; gap: 10px; padding: 11px 17px;
-  }
-  .tiempo-extra label { font-size: 0.8rem; color: var(--texto-bajo); flex: 1; }
-  .tiempo-extra input {
-    background: transparent; border: 1px solid var(--borde);
-    border-radius: 4px; color: var(--texto);
-    font-family: 'Inter', sans-serif; font-size: 0.84rem;
-    width: 58px; padding: 5px 7px; text-align: center; outline: none;
-  }
-  .tiempo-extra input:focus { border-color: var(--oro); }
-  .tiempo-extra span { font-size: 0.68rem; color: var(--texto-bajo); }
-
-  /* VALOR HORA */
-  .vh-card {
-    background: var(--superficie); border: 1px solid var(--oro-bajo);
-    border-radius: 8px; padding: 13px 17px;
-    display: flex; align-items: center; gap: 12px;
-  }
-  .vh-card label {
-    font-size: 0.72rem; color: var(--oro);
-    letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap;
-  }
-  .vh-card .wrap {
-    display: flex; align-items: center; gap: 5px;
-    flex: 1; justify-content: flex-end;
-  }
-  .vh-card input {
-    background: transparent; border: none;
-    border-bottom: 1px solid var(--borde);
-    color: var(--texto); font-family: 'Inter', sans-serif;
-    font-size: 1.05rem; font-weight: 500;
-    width: 85px; padding: 3px 0; text-align: right; outline: none;
-  }
-  .vh-card input:focus { border-bottom-color: var(--oro); }
-  .vh-card span { font-size: 0.7rem; color: var(--texto-bajo); }
-
-  /* BTNS */
-  .btn-add {
-    display: flex; align-items: center; gap: 7px;
-    padding: 10px 17px; background: transparent; border: none;
-    color: var(--texto-bajo); font-family: 'Inter', sans-serif;
-    font-size: 0.72rem; cursor: pointer; transition: color 0.15s; width: 100%;
-  }
-  .btn-add:hover { color: var(--oro); }
-
-  .btn-rm {
-    background: transparent; border: none;
-    color: var(--borde); cursor: pointer;
-    font-size: 0.82rem; padding: 0 2px;
-    transition: color 0.15s; flex-shrink: 0;
-  }
-  .btn-rm:hover { color: var(--rojo); }
-
-  .btn-primary {
-    width: 100%; padding: 14px;
-    background: var(--oro-bajo); border: none;
-    border-radius: 8px; color: #000;
-    font-family: 'Inter', sans-serif; font-size: 0.78rem;
-    font-weight: 500; letter-spacing: 0.1em;
-    text-transform: uppercase; cursor: pointer;
-    transition: background 0.15s;
-  }
-  .btn-primary:hover { background: var(--oro); }
-  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
-
-  .btn-ghost {
-    width: 100%; padding: 12px;
-    background: transparent; border: 1px solid var(--borde);
-    border-radius: 8px; color: var(--texto-bajo);
-    font-family: 'Inter', sans-serif; font-size: 0.74rem;
-    letter-spacing: 0.1em; text-transform: uppercase;
-    cursor: pointer; transition: all 0.15s;
-  }
-  .btn-ghost:hover { border-color: var(--rojo); color: var(--rojo); }
-
-  /* RESUMEN */
-  .resumen-grid {
-    padding: 13px 17px; display: flex; flex-direction: column; gap: 7px;
-  }
-  .res-row {
-    display: flex; justify-content: space-between;
-    font-size: 0.8rem; color: var(--texto-bajo);
-  }
-  .res-row span:last-child { color: var(--texto); font-weight: 500; }
-  .res-row.main { font-size: 0.86rem; }
-  .res-row.main span { color: var(--texto) !important; }
-  hr.sep { border: none; border-top: 1px solid var(--borde); margin: 2px 0; }
-
-  .precio-final {
-    display: flex; justify-content: space-between; align-items: baseline;
-    padding: 15px 17px; border-top: 1px solid var(--borde); background: #111;
-  }
-  .precio-final .label {
-    font-size: 0.7rem; letter-spacing: 0.12em;
-    text-transform: uppercase; color: var(--oro);
-  }
-  .precio-final .monto {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 1.9rem; font-weight: 600; color: var(--oro);
-  }
-  .precio-final .monto small { font-size: 1rem; margin-right: 3px; }
-
-  .res-tags {
-    padding: 9px 17px; font-size: 0.68rem; color: #444;
-    border-top: 1px solid var(--borde); line-height: 1.7; min-height: 32px;
-  }
-
-  /* HISTORIAL */
-  .pega-card {
-    background: var(--superficie); border: 1px solid var(--borde);
-    border-radius: 8px; overflow: hidden;
-    transition: border-color 0.15s; margin-bottom: 10px;
-  }
-  .pega-card:hover { border-color: var(--oro-bajo); }
-
-  .pega-card-header {
-    padding: 12px 17px;
-    display: flex; justify-content: space-between;
-    align-items: flex-start; gap: 10px; cursor: pointer;
-  }
-  .pega-card-title { font-size: 0.88rem; color: var(--texto); }
-  .pega-card-sub { font-size: 0.7rem; color: var(--texto-bajo); margin-top: 2px; }
-  .pega-card-right { text-align: right; flex-shrink: 0; }
-  .pega-card-total {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 1.25rem; color: var(--oro); font-weight: 600;
-  }
-  .pega-card-fecha { font-size: 0.66rem; color: var(--texto-bajo); margin-top: 2px; }
-
-  .pega-card-body {
-    display: none; padding: 12px 17px;
-    border-top: 1px solid var(--borde);
-    font-size: 0.77rem; color: var(--texto-bajo);
-    line-height: 1.8; flex-direction: column; gap: 8px;
-  }
-  .pega-card-body.open { display: flex; }
-  .pega-card-body strong { color: var(--texto); font-weight: 500; }
-
-  .pega-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
-  .pega-tag {
-    font-size: 0.64rem; padding: 3px 7px;
-    border: 1px solid var(--borde); border-radius: 3px; color: var(--texto-bajo);
-  }
-
-  .pega-actions { display: flex; gap: 7px; margin-top: 4px; flex-wrap: wrap; }
-  .pega-btn {
-    font-size: 0.66rem; padding: 5px 10px;
-    border-radius: 4px; border: 1px solid var(--borde);
-    background: transparent; color: var(--texto-bajo);
-    cursor: pointer; transition: all 0.15s; font-family: 'Inter', sans-serif;
-  }
-  .pega-btn:hover { border-color: var(--oro-bajo); color: var(--oro); }
-  .pega-btn.danger:hover { border-color: var(--rojo); color: var(--rojo); }
-  .pega-btn.cal { border-color: #2a4a7a; color: var(--azul); }
-
-  .empty-state {
-    text-align: center; padding: 48px 20px;
-    color: var(--texto-bajo); font-size: 0.8rem; line-height: 1.9;
-  }
-
-  /* HISTORIAL FILTRO */
-  .historial-top {
-    display: flex; gap: 8px; align-items: center;
-  }
-  .historial-top input {
-    flex: 1; background: var(--superficie);
-    border: 1px solid var(--borde); border-radius: 6px;
-    color: var(--texto); font-family: 'Inter', sans-serif;
-    font-size: 0.82rem; padding: 9px 13px; outline: none;
-  }
-  .historial-top input:focus { border-color: var(--oro-bajo); }
-  .historial-top input::placeholder { color: var(--texto-bajo); }
-
-  /* CONFIG */
-  .config-section-label {
-    padding: 7px 17px; font-size: 0.6rem;
-    letter-spacing: 0.12em; text-transform: uppercase;
-    color: var(--oro-bajo); border-bottom: 1px solid var(--borde); background: #111;
-  }
-  .preset-row {
-    display: flex; align-items: center; gap: 7px;
-    padding: 8px 17px; border-bottom: 1px solid var(--borde);
-  }
-  .preset-row:last-child { border-bottom: none; }
-  .preset-cat {
-    font-size: 0.58rem; color: var(--texto-bajo);
-    width: 68px; flex-shrink: 0;
-    text-transform: uppercase; letter-spacing: 0.04em;
-  }
-  .preset-row input[type="text"] {
-    background: transparent; border: none;
-    border-bottom: 1px solid var(--borde);
-    color: var(--texto); font-family: 'Inter', sans-serif;
-    font-size: 0.8rem; flex: 1; padding: 2px 0; outline: none; min-width: 0;
-  }
-  .preset-row input[type="text"]:focus { border-bottom-color: var(--oro-bajo); }
-  .preset-row input[type="number"] {
-    background: transparent; border: 1px solid var(--borde);
-    border-radius: 4px; color: var(--texto);
-    font-family: 'Inter', sans-serif; font-size: 0.76rem;
-    width: 44px; padding: 3px 4px; text-align: center; outline: none;
-  }
-  .preset-row input[type="number"]:focus { border-color: var(--oro); }
-
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--fondo);color:var(--texto);font-family:'Inter',sans-serif;font-weight:300;min-height:100vh;padding:0 0 80px}
+  header{text-align:center;padding:20px 16px 16px;border-bottom:1px solid var(--borde);position:sticky;top:0;background:var(--fondo);z-index:100}
+  header h1{font-family:'Cormorant Garamond',serif;font-size:1.7rem;font-weight:600;color:var(--oro);letter-spacing:.08em}
+  header p{font-size:.65rem;color:var(--texto-bajo);letter-spacing:.15em;text-transform:uppercase;margin-top:2px}
+  .sync-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--borde);margin-left:8px;vertical-align:middle;transition:background .3s}
+  .sync-dot.ok{background:var(--verde)}.sync-dot.err{background:var(--rojo)}.sync-dot.loading{background:var(--oro);animation:pulse 1s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+  .nav{display:flex;border-bottom:1px solid var(--borde);background:var(--fondo);position:sticky;top:65px;z-index:99;overflow-x:auto}
+  .nav-btn{flex:1;min-width:60px;padding:11px 4px;background:transparent;border:none;border-bottom:2px solid transparent;color:var(--texto-bajo);font-family:'Inter',sans-serif;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:all .15s;white-space:nowrap}
+  .nav-btn.activo{color:var(--oro);border-bottom-color:var(--oro)}
+  .panel{display:none;padding:18px 15px;max-width:580px;margin:0 auto;flex-direction:column;gap:14px}
+  .panel.activo{display:flex}
+  .card{background:var(--superficie);border:1px solid var(--borde);border-radius:8px;overflow:hidden}
+  .card.gold{border-color:var(--oro-bajo)}
+  .card-header{padding:10px 17px;background:#1A1A1A;font-size:.64rem;letter-spacing:.15em;text-transform:uppercase;color:var(--oro);border-bottom:1px solid var(--borde)}
+  .field{padding:11px 17px;border-bottom:1px solid var(--borde);display:flex;flex-direction:column;gap:4px}
+  .field:last-child{border-bottom:none}
+  .field label{font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--texto-bajo)}
+  .field input,.field textarea,.field select{background:transparent;border:none;color:var(--texto);font-family:'Inter',sans-serif;font-size:.88rem;outline:none;width:100%}
+  .field input[type="date"],.field input[type="color"]{color-scheme:dark}
+  .field input[type="color"]{width:40px;height:28px;padding:2px;border-radius:4px;cursor:pointer;border:1px solid var(--borde)}
+  .field textarea{resize:vertical;min-height:52px;line-height:1.6}
+  .field-row{display:grid;grid-template-columns:1fr 1fr}
+  .field-row .field:first-child{border-right:1px solid var(--borde)}
+  .tipo-selector{display:grid;grid-template-columns:repeat(3,1fr)}
+  .tipo-btn{padding:13px 6px;background:transparent;border:none;border-right:1px solid var(--borde);color:var(--texto-bajo);font-family:'Inter',sans-serif;font-size:.74rem;cursor:pointer;transition:all .15s;display:flex;flex-direction:column;align-items:center;gap:5px}
+  .tipo-btn:last-child{border-right:none}
+  .tipo-btn .icon{font-size:1.3rem}
+  .tipo-btn.activo{color:var(--oro);background:#1A1611}
+  .servicio{display:grid;grid-template-columns:1fr auto;align-items:center;padding:10px 17px;border-bottom:1px solid var(--borde);gap:10px;transition:background .15s}
+  .servicio:hover{background:#1C1C1C}
+  .servicio-info{display:flex;align-items:center;gap:9px;min-width:0}
+  .servicio input[type="checkbox"]{appearance:none;width:16px;height:16px;border:1px solid var(--borde);border-radius:3px;cursor:pointer;flex-shrink:0;position:relative;transition:all .15s}
+  .servicio input[type="checkbox"]:checked{background:var(--oro);border-color:var(--oro)}
+  .servicio input[type="checkbox"]:checked::after{content:'✓';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#000;font-size:10px;font-weight:700}
+  .servicio-nombre{font-size:.83rem;color:var(--texto);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .servicio-horas{display:flex;align-items:center;gap:4px;opacity:.25;transition:opacity .15s;flex-shrink:0}
+  .servicio.activo .servicio-horas{opacity:1}
+  .servicio-horas input[type="number"]{background:transparent;border:1px solid var(--borde);border-radius:4px;color:var(--texto);font-family:'Inter',sans-serif;font-size:.76rem;width:46px;padding:4px 5px;text-align:center;outline:none}
+  .servicio-horas input[type="number"]:focus{border-color:var(--oro)}
+  .servicio-horas span{font-size:.67rem;color:var(--texto-bajo)}
+  .servicio-custom .nombre-input{background:transparent;border:none;border-bottom:1px solid var(--borde);color:var(--texto);font-family:'Inter',sans-serif;font-size:.83rem;flex:1;padding:2px 0;outline:none;min-width:0}
+  .servicio-custom .nombre-input::placeholder{color:var(--texto-bajo)}
+  .servicio-custom .nombre-input:focus{border-bottom-color:var(--oro-bajo)}
+  .pieza-row{display:grid;grid-template-columns:1fr 78px auto auto;align-items:center;gap:7px;padding:9px 17px;border-bottom:1px solid var(--borde)}
+  .pieza-row:last-child{border-bottom:none}
+  .pieza-row input[type="text"]{background:transparent;border:none;border-bottom:1px solid var(--borde);color:var(--texto);font-family:'Inter',sans-serif;font-size:.8rem;padding:3px 0;outline:none;min-width:0}
+  .pieza-row input[type="text"]:focus{border-bottom-color:var(--oro-bajo)}
+  .pieza-row input[type="number"]{background:transparent;border:1px solid var(--borde);border-radius:4px;color:var(--texto);font-family:'Inter',sans-serif;font-size:.76rem;width:78px;padding:4px 6px;text-align:right;outline:none}
+  .pieza-row input[type="number"]:focus{border-color:var(--oro)}
+  .badge{font-size:.6rem;padding:3px 5px;border-radius:3px;border:1px solid var(--borde);color:var(--texto-bajo);cursor:pointer;transition:all .15s;white-space:nowrap;user-select:none}
+  .badge.on{border-color:var(--oro-bajo);color:var(--oro);background:#1A1611}
+  .tiempo-extra{display:flex;align-items:center;gap:10px;padding:11px 17px}
+  .tiempo-extra label{font-size:.8rem;color:var(--texto-bajo);flex:1}
+  .tiempo-extra input{background:transparent;border:1px solid var(--borde);border-radius:4px;color:var(--texto);font-family:'Inter',sans-serif;font-size:.84rem;width:58px;padding:5px 7px;text-align:center;outline:none}
+  .tiempo-extra input:focus{border-color:var(--oro)}
+  .tiempo-extra span{font-size:.68rem;color:var(--texto-bajo)}
+  .vh-card{background:var(--superficie);border:1px solid var(--oro-bajo);border-radius:8px;padding:13px 17px;display:flex;align-items:center;gap:12px}
+  .vh-card label{font-size:.72rem;color:var(--oro);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+  .vh-card .wrap{display:flex;align-items:center;gap:5px;flex:1;justify-content:flex-end}
+  .vh-card input{background:transparent;border:none;border-bottom:1px solid var(--borde);color:var(--texto);font-family:'Inter',sans-serif;font-size:1.05rem;font-weight:500;width:85px;padding:3px 0;text-align:right;outline:none}
+  .vh-card input:focus{border-bottom-color:var(--oro)}
+  .vh-card span{font-size:.7rem;color:var(--texto-bajo)}
+  .btn-add{display:flex;align-items:center;gap:7px;padding:10px 17px;background:transparent;border:none;color:var(--texto-bajo);font-family:'Inter',sans-serif;font-size:.72rem;cursor:pointer;transition:color .15s;width:100%}
+  .btn-add:hover{color:var(--oro)}
+  .btn-rm{background:transparent;border:none;color:var(--borde);cursor:pointer;font-size:.82rem;padding:0 2px;transition:color .15s;flex-shrink:0}
+  .btn-rm:hover{color:var(--rojo)}
+  .btn-primary{width:100%;padding:14px;background:var(--oro-bajo);border:none;border-radius:8px;color:#000;font-family:'Inter',sans-serif;font-size:.78rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:background .15s}
+  .btn-primary:hover{background:var(--oro)}
+  .btn-primary:disabled{opacity:.5;cursor:not-allowed}
+  .btn-ghost{width:100%;padding:12px;background:transparent;border:1px solid var(--borde);border-radius:8px;color:var(--texto-bajo);font-family:'Inter',sans-serif;font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:all .15s}
+  .btn-ghost:hover{border-color:var(--rojo);color:var(--rojo)}
+  .resumen-grid{padding:13px 17px;display:flex;flex-direction:column;gap:7px}
+  .res-row{display:flex;justify-content:space-between;font-size:.8rem;color:var(--texto-bajo)}
+  .res-row span:last-child{color:var(--texto);font-weight:500}
+  .res-row.main{font-size:.86rem}
+  .res-row.main span{color:var(--texto)!important}
+  hr.sep{border:none;border-top:1px solid var(--borde);margin:2px 0}
+  .precio-final{display:flex;justify-content:space-between;align-items:baseline;padding:15px 17px;border-top:1px solid var(--borde);background:#111}
+  .precio-final .label{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--oro)}
+  .precio-final .monto{font-family:'Cormorant Garamond',serif;font-size:1.9rem;font-weight:600;color:var(--oro)}
+  .precio-final .monto small{font-size:1rem;margin-right:3px}
+  .res-tags{padding:9px 17px;font-size:.68rem;color:#444;border-top:1px solid var(--borde);line-height:1.7;min-height:32px}
+  .seccion-nota{padding:10px 17px;border-top:1px solid var(--borde);background:#111}
+  .seccion-nota label{font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--texto-bajo);display:block;margin-bottom:5px}
+  .seccion-nota textarea{background:transparent;border:none;border-bottom:1px solid var(--borde);color:var(--texto);font-family:'Inter',sans-serif;font-size:.8rem;width:100%;outline:none;resize:none;height:34px;line-height:1.5;transition:height .15s}
+  .seccion-nota textarea:focus{height:58px;border-bottom-color:var(--oro-bajo)}
+  .seccion-nota textarea::placeholder{color:#333}
+  .pega-card{background:var(--superficie);border:1px solid var(--borde);border-radius:8px;overflow:hidden;transition:border-color .15s;margin-bottom:10px}
+  .pega-card:hover{border-color:var(--oro-bajo)}
+  .pega-card-header{padding:12px 17px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;cursor:pointer}
+  .pega-card-title{font-size:.88rem;color:var(--texto)}
+  .pega-card-sub{font-size:.7rem;color:var(--texto-bajo);margin-top:2px}
+  .pega-card-right{text-align:right;flex-shrink:0}
+  .pega-card-total{font-family:'Cormorant Garamond',serif;font-size:1.25rem;color:var(--oro);font-weight:600}
+  .pega-card-fecha{font-size:.66rem;color:var(--texto-bajo);margin-top:2px}
+  .pega-card-body{display:none;padding:12px 17px;border-top:1px solid var(--borde);font-size:.77rem;color:var(--texto-bajo);line-height:1.8;flex-direction:column;gap:8px}
+  .pega-card-body.open{display:flex}
+  .pega-card-body strong{color:var(--texto);font-weight:500}
+  .pega-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+  .pega-tag{font-size:.64rem;padding:3px 7px;border:1px solid var(--borde);border-radius:3px;color:var(--texto-bajo)}
+  .pega-actions{display:flex;gap:7px;margin-top:4px;flex-wrap:wrap}
+  .pega-btn{font-size:.66rem;padding:5px 10px;border-radius:4px;border:1px solid var(--borde);background:transparent;color:var(--texto-bajo);cursor:pointer;transition:all .15s;font-family:'Inter',sans-serif}
+  .pega-btn:hover{border-color:var(--oro-bajo);color:var(--oro)}
+  .pega-btn.danger:hover{border-color:var(--rojo);color:var(--rojo)}
+  .historial-top{display:flex;gap:8px;align-items:center}
+  .historial-top input{flex:1;background:var(--superficie);border:1px solid var(--borde);border-radius:6px;color:var(--texto);font-family:'Inter',sans-serif;font-size:.82rem;padding:9px 13px;outline:none}
+  .historial-top input:focus{border-color:var(--oro-bajo)}
+  .historial-top input::placeholder{color:var(--texto-bajo)}
+  .config-section-label{padding:7px 17px;font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--oro-bajo);border-bottom:1px solid var(--borde);background:#111}
+  .preset-row{display:flex;align-items:center;gap:7px;padding:8px 17px;border-bottom:1px solid var(--borde)}
+  .preset-row:last-child{border-bottom:none}
+  .preset-cat{font-size:.58rem;color:var(--texto-bajo);width:68px;flex-shrink:0;text-transform:uppercase;letter-spacing:.04em}
+  .preset-row input[type="text"]{background:transparent;border:none;border-bottom:1px solid var(--borde);color:var(--texto);font-family:'Inter',sans-serif;font-size:.8rem;flex:1;padding:2px 0;outline:none;min-width:0}
+  .preset-row input[type="text"]:focus{border-bottom-color:var(--oro-bajo)}
+  .preset-row input[type="number"]{background:transparent;border:1px solid var(--borde);border-radius:4px;color:var(--texto);font-family:'Inter',sans-serif;font-size:.76rem;width:44px;padding:3px 4px;text-align:center;outline:none}
+  .preset-row input[type="number"]:focus{border-color:var(--oro)}
+  .empty-state{text-align:center;padding:48px 20px;color:var(--texto-bajo);font-size:.8rem;line-height:1.9}
+  /* EDITOR */
+  .editor-section{background:var(--superficie);border:1px solid var(--borde);border-radius:8px;overflow:hidden;margin-bottom:0}
+  .editor-section-header{padding:11px 17px;background:#1A1A1A;font-size:.64rem;letter-spacing:.15em;text-transform:uppercase;color:var(--oro);border-bottom:1px solid var(--borde);display:flex;justify-content:space-between;align-items:center}
+  .editor-field{padding:11px 17px;border-bottom:1px solid var(--borde);display:flex;flex-direction:column;gap:5px}
+  .editor-field:last-child{border-bottom:none}
+  .editor-field label{font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--texto-bajo)}
+  .editor-field input[type="text"],.editor-field input[type="tel"],.editor-field textarea{background:#111;border:1px solid var(--borde);border-radius:4px;color:var(--texto);font-family:'Inter',sans-serif;font-size:.85rem;padding:8px 11px;outline:none;width:100%}
+  .editor-field input:focus,.editor-field textarea:focus{border-color:var(--oro-bajo)}
+  .editor-field textarea{resize:vertical;min-height:64px;line-height:1.6}
+  .editor-field input[type="color"]{width:44px;height:32px;padding:2px;border-radius:4px;cursor:pointer;border:1px solid var(--borde);background:transparent}
+  .color-row{display:flex;align-items:center;gap:10px}
+  .color-row input[type="text"]{flex:1;background:#111;border:1px solid var(--borde);border-radius:4px;color:var(--texto);font-family:'Inter',sans-serif;font-size:.82rem;padding:6px 10px;outline:none}
+  .color-row input[type="text"]:focus{border-color:var(--oro-bajo)}
+  .editor-tipo-tabs{display:flex;border-bottom:1px solid var(--borde)}
+  .editor-tipo-tab{flex:1;padding:9px 4px;background:transparent;border:none;border-bottom:2px solid transparent;color:var(--texto-bajo);font-family:'Inter',sans-serif;font-size:.68rem;cursor:pointer;transition:all .15s;text-align:center}
+  .editor-tipo-tab.activo{color:var(--oro);border-bottom-color:var(--oro)}
+  .editor-modo-toggle{display:flex;padding:10px 17px;gap:8px;border-bottom:1px solid var(--borde)}
+  .editor-modo-btn{flex:1;padding:7px;background:transparent;border:1px solid var(--borde);border-radius:5px;color:var(--texto-bajo);font-family:'Inter',sans-serif;font-size:.7rem;cursor:pointer;transition:all .15s}
+  .editor-modo-btn.activo{border-color:var(--oro-bajo);color:var(--oro);background:#1A1611}
+  .editor-servicio-card{border-bottom:1px solid var(--borde);padding:12px 17px;display:flex;flex-direction:column;gap:8px;background:#111}
+  .editor-servicio-card:last-child{border-bottom:none}
+  .editor-servicio-card input[type="text"],.editor-servicio-card textarea{background:var(--superficie);border:1px solid var(--borde);border-radius:4px;color:var(--texto);font-family:'Inter',sans-serif;font-size:.8rem;padding:7px 10px;outline:none;width:100%}
+  .editor-servicio-card input:focus,.editor-servicio-card textarea:focus{border-color:var(--oro-bajo)}
+  .editor-servicio-card textarea{resize:vertical;min-height:52px;line-height:1.5}
+  .editor-servicio-card .precio-row{display:flex;gap:8px;align-items:center}
+  .editor-servicio-card .precio-row input{width:90px;flex-shrink:0}
+  .editor-servicio-cat{background:transparent;border:1px solid var(--borde);border-radius:4px;color:var(--texto-bajo);font-family:'Inter',sans-serif;font-size:.76rem;padding:6px 10px;outline:none;width:100%}
+  .editor-servicio-cat option{background:#1A1A1A}
+  .editor-servicio-card .srv-label{font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;color:var(--texto-bajo)}
+  .btn-save-section{margin:12px 17px;padding:10px;background:var(--oro-bajo);border:none;border-radius:6px;color:#000;font-family:'Inter',sans-serif;font-size:.74rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:background .15s;width:calc(100% - 34px)}
+  .btn-save-section:hover{background:var(--oro)}
+  .save-feedback{font-size:.7rem;color:var(--verde);text-align:center;padding:6px;display:none}
+  .save-feedback.visible{display:block}
   /* MODAL */
-  .modal-overlay {
-    display: none; position: fixed; inset: 0;
-    background: rgba(0,0,0,0.88); z-index: 200;
-    align-items: flex-end; justify-content: center;
-  }
-  .modal-overlay.open { display: flex; }
-  .modal {
-    background: var(--superficie); border: 1px solid var(--borde);
-    border-radius: 12px 12px 0 0;
-    width: 100%; max-width: 580px;
-    padding: 22px 18px 36px;
-    display: flex; flex-direction: column; gap: 14px;
-    max-height: 90vh; overflow-y: auto;
-  }
-  .modal h2 {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 1.35rem; color: var(--oro); font-weight: 600;
-  }
-  .modal p { font-size: 0.8rem; color: var(--texto-bajo); line-height: 1.6; }
-  .modal-field { display: flex; flex-direction: column; gap: 5px; }
-  .modal-field label {
-    font-size: 0.63rem; letter-spacing: 0.1em;
-    text-transform: uppercase; color: var(--texto-bajo);
-  }
-  .modal-field input {
-    background: #1A1A1A; border: 1px solid var(--borde);
-    border-radius: 4px; color: var(--texto);
-    font-family: 'Inter', sans-serif; font-size: 0.88rem;
-    padding: 9px 11px; outline: none; width: 100%;
-  }
-  .modal-field input[type="date"],
-  .modal-field input[type="time"] { color-scheme: dark; }
-  .modal-field input:focus { border-color: var(--oro-bajo); }
-  .modal-btns { display: flex; gap: 9px; }
-  .modal-btns button { flex: 1; }
-
-  /* NOTAS SECCIÓN en historial */
-  .sec-nota-item {
-    border-left: 2px solid var(--oro-bajo);
-    padding-left: 10px; margin-top: 2px;
-  }
-  .sec-nota-item .sec-nota-label {
-    font-size: 0.64rem; color: var(--oro-bajo);
-    text-transform: uppercase; letter-spacing: 0.06em;
-  }
-
-  input[type=number]::-webkit-inner-spin-button { opacity: 0.3; }
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:200;align-items:flex-end;justify-content:center}
+  .modal-overlay.open{display:flex}
+  .modal{background:var(--superficie);border:1px solid var(--borde);border-radius:12px 12px 0 0;width:100%;max-width:580px;padding:22px 18px 36px;display:flex;flex-direction:column;gap:14px;max-height:90vh;overflow-y:auto}
+  .modal h2{font-family:'Cormorant Garamond',serif;font-size:1.35rem;color:var(--oro);font-weight:600}
+  .modal p{font-size:.8rem;color:var(--texto-bajo);line-height:1.6}
+  .modal-field{display:flex;flex-direction:column;gap:5px}
+  .modal-field label{font-size:.63rem;letter-spacing:.1em;text-transform:uppercase;color:var(--texto-bajo)}
+  .modal-field input{background:#1A1A1A;border:1px solid var(--borde);border-radius:4px;color:var(--texto);font-family:'Inter',sans-serif;font-size:.88rem;padding:9px 11px;outline:none;width:100%}
+  .modal-field input[type="date"],.modal-field input[type="time"]{color-scheme:dark}
+  .modal-field input:focus{border-color:var(--oro-bajo)}
+  .modal-btns{display:flex;gap:9px}
+  .modal-btns button{flex:1}
+  input[type=number]::-webkit-inner-spin-button{opacity:.3}
 </style>
 </head>
 <body>
-
 <header>
   <h1>AUREUS</h1>
-  <p>Taller · Gestión de pegas <span class="sync-dot" id="syncDot" title="Estado sincronización"></span></p>
+  <p>Taller · Gestión de pegas <span class="sync-dot" id="syncDot"></span></p>
 </header>
-
 <nav class="nav">
-  <button class="nav-btn activo" onclick="switchNav('nueva')">Nueva pega</button>
+  <button class="nav-btn activo" onclick="switchNav('nueva')">Nueva</button>
+  <button class="nav-btn" onclick="switchNav('cotizaciones')">Cotizaciones</button>
   <button class="nav-btn" onclick="switchNav('historial')">Historial</button>
-  <button class="nav-btn" onclick="switchNav('config')">Mis servicios</button>
+  <button class="nav-btn" onclick="switchNav('servicios')">Servicios</button>
+  <button class="nav-btn" onclick="switchNav('editor')">Editor</button>
 </nav>
 
-<!-- ═══════════ NUEVA PEGA ═══════════ -->
+<!-- NUEVA PEGA -->
 <div id="panel-nueva" class="panel activo">
-
   <div class="vh-card">
     <label>Valor / hora</label>
-    <div class="wrap">
-      <span>$</span>
-      <input type="number" id="valorHora" value="6000" step="500" min="1000">
-      <span>CLP</span>
-    </div>
+    <div class="wrap"><span>$</span><input type="number" id="valorHora" value="6000" step="500" min="1000"><span>CLP</span></div>
   </div>
-
   <div class="card">
     <div class="card-header">Instrumento</div>
     <div class="tipo-selector">
-      <button class="tipo-btn activo" data-tipo="electrica" onclick="setTipo('electrica')">
-        <span class="icon">🎸</span>Eléctrica
-      </button>
-      <button class="tipo-btn" data-tipo="bajo" onclick="setTipo('bajo')">
-        <span class="icon">🎸</span>Bajo
-      </button>
-      <button class="tipo-btn" data-tipo="acustico" onclick="setTipo('acustico')">
-        <span class="icon">🪗</span>Acústico
-      </button>
+      <button class="tipo-btn activo" data-tipo="electrica" onclick="setTipo('electrica')"><span class="icon">🎸</span>Eléctrica</button>
+      <button class="tipo-btn" data-tipo="bajo" onclick="setTipo('bajo')"><span class="icon">🎸</span>Bajo</button>
+      <button class="tipo-btn" data-tipo="acustico" onclick="setTipo('acustico')"><span class="icon">🪗</span>Acústico</button>
     </div>
-    <div class="field">
-      <label>Cliente</label>
-      <input type="text" id="cliente" placeholder="Nombre del cliente">
-    </div>
-    <div class="field">
-      <label>Instrumento</label>
-      <input type="text" id="instrumento" placeholder="Strato morada, Precision roja, Gibson sin marca…">
-    </div>
+    <div class="field"><label>Cliente</label><input type="text" id="cliente" placeholder="Nombre del cliente"></div>
+    <div class="field"><label>Instrumento</label><input type="text" id="instrumento" placeholder="Strato morada, Precision roja…"></div>
     <div class="field-row">
-      <div class="field">
-        <label>Recibido</label>
-        <input type="date" id="fechaRecibido">
-      </div>
-      <div class="field">
-        <label>Entrega estimada</label>
-        <input type="date" id="fechaEntrega">
-      </div>
+      <div class="field"><label>Recibido</label><input type="date" id="fechaRecibido"></div>
+      <div class="field"><label>Entrega estimada</label><input type="date" id="fechaEntrega"></div>
     </div>
   </div>
-
   <div id="secciones-servicios"></div>
-
   <div class="card">
     <div class="card-header">Otro / Puntual</div>
     <div id="custom-list"></div>
     <button class="btn-add" onclick="agregarCustom()">＋ &nbsp;Agregar servicio puntual</button>
   </div>
-
   <div class="card">
     <div class="card-header">Tiempo adicional</div>
     <div class="tiempo-extra">
       <label>Tiempo extra / imprevistos</label>
-      <input type="number" id="tiempoExtra" value="0" step="0.25" min="0">
-      <span>h</span>
+      <input type="number" id="tiempoExtra" value="0" step="0.25" min="0"><span>h</span>
     </div>
   </div>
-
   <div class="card">
     <div class="card-header">Partes & Piezas</div>
     <div id="piezas-list"></div>
     <button class="btn-add" onclick="agregarPieza()">＋ &nbsp;Agregar pieza</button>
   </div>
-
   <div class="card">
-    <div class="card-header">Notas generales</div>
-    <div class="field" style="border:none">
-      <textarea id="notas" placeholder="Estado al recibir, acuerdos con el cliente, detalles…"></textarea>
-    </div>
+    <div class="card-header">Notas</div>
+    <div class="field" style="border:none"><textarea id="notas" placeholder="Estado al recibir, acuerdos, detalles…"></textarea></div>
   </div>
-
   <div class="card gold">
     <div class="card-header">Resumen</div>
     <div class="resumen-grid">
@@ -598,49 +243,111 @@
       <div class="res-row"><span>Partes incluidas</span><span id="res-partes">$0</span></div>
       <hr class="sep">
       <div class="res-row main"><span>Subtotal</span><span id="res-sub">$0</span></div>
-      <div class="res-row" style="font-size:0.72rem">
-        <span>Partes del cliente (ref.)</span><span id="res-pref">—</span>
-      </div>
+      <div class="res-row" style="font-size:.72rem"><span>Partes del cliente (ref.)</span><span id="res-pref">—</span></div>
     </div>
-    <div class="precio-final">
-      <span class="label">Total a cobrar</span>
-      <span class="monto"><small>$</small><span id="res-total">0</span></span>
-    </div>
+    <div class="precio-final"><span class="label">Total a cobrar</span><span class="monto"><small>$</small><span id="res-total">0</span></span></div>
     <div class="res-tags" id="res-tags">Selecciona los servicios realizados</div>
   </div>
-
   <button class="btn-primary" onclick="abrirModalFinalizar()">✓ &nbsp;Finalizar y guardar pega</button>
   <button class="btn-ghost" onclick="confirmarReset()">↺ &nbsp;Limpiar / nueva pega</button>
-
 </div>
 
-<!-- ═══════════ HISTORIAL ═══════════ -->
+<!-- COTIZACIONES -->
+<div id="panel-cotizaciones" class="panel">
+  <div id="cotizaciones-content"></div>
+</div>
+
+<!-- HISTORIAL -->
 <div id="panel-historial" class="panel">
-  <div class="historial-top">
-    <input type="text" id="busqueda" placeholder="Buscar por cliente o instrumento…" oninput="renderHistorial()">
-  </div>
+  <div class="historial-top"><input type="text" id="busqueda" placeholder="Buscar por cliente o instrumento…" oninput="renderHistorial()"></div>
   <div id="historial-content"></div>
 </div>
 
-<!-- ═══════════ CONFIG ═══════════ -->
-<div id="panel-config" class="panel">
+<!-- MIS SERVICIOS -->
+<div id="panel-servicios" class="panel">
   <div style="background:var(--superficie);border:1px solid var(--borde);border-radius:8px;padding:13px 17px">
-    <p style="font-size:0.75rem;color:var(--texto-bajo);line-height:1.7">
-      Edita nombres y horas por defecto de cada servicio. Los cambios se guardan automáticamente en este dispositivo.
-    </p>
+    <p style="font-size:.75rem;color:var(--texto-bajo);line-height:1.7">Edita los servicios de tu calculadora personal. Estos son distintos a los del cotizador público.</p>
   </div>
   <div class="card" id="config-list"></div>
 </div>
 
-<!-- ═══════════ MODAL FINALIZAR ═══════════ -->
+<!-- EDITOR COTIZADOR -->
+<div id="panel-editor" class="panel">
+  <div style="background:#1A1611;border:1px solid var(--oro-bajo);border-radius:8px;padding:13px 17px">
+    <p style="font-size:.76rem;color:var(--texto-bajo);line-height:1.7">Edita aquí tu <strong style="color:var(--oro)">página pública de cotizaciones</strong>. Los cambios se guardan en la nube y se ven al instante.</p>
+  </div>
+
+  <!-- Contacto -->
+  <div class="editor-section">
+    <div class="editor-section-header">Contacto & Links</div>
+    <div class="editor-field"><label>WhatsApp (solo números, con código de país)</label><input type="tel" id="ed-wsp" placeholder="56912345678"></div>
+    <div class="editor-field"><label>Instagram (sin @)</label><input type="text" id="ed-ig" placeholder="aureus.guitars"></div>
+    <div class="editor-field"><label>Ciudad / ubicación (visible en footer)</label><input type="text" id="ed-ciudad" placeholder="Santiago, Chile"></div>
+    <button class="btn-save-section" onclick="guardarSeccion('contacto')">Guardar contacto</button>
+    <div class="save-feedback" id="fb-contacto">✓ Guardado</div>
+  </div>
+
+  <!-- Colores -->
+  <div class="editor-section">
+    <div class="editor-section-header">Colores</div>
+    <div class="editor-field">
+      <label>Color principal (dorado)</label>
+      <div class="color-row">
+        <input type="color" id="ed-color-oro" value="#C9A84C" oninput="document.getElementById('ed-color-oro-hex').value=this.value">
+        <input type="text" id="ed-color-oro-hex" value="#C9A84C" oninput="document.getElementById('ed-color-oro').value=this.value" placeholder="#C9A84C">
+      </div>
+    </div>
+    <div class="editor-field">
+      <label>Color de fondo</label>
+      <div class="color-row">
+        <input type="color" id="ed-color-fondo" value="#0A0A0A" oninput="document.getElementById('ed-color-fondo-hex').value=this.value">
+        <input type="text" id="ed-color-fondo-hex" value="#0A0A0A" oninput="document.getElementById('ed-color-fondo').value=this.value" placeholder="#0A0A0A">
+      </div>
+    </div>
+    <button class="btn-save-section" onclick="guardarSeccion('colores')">Guardar colores</button>
+    <div class="save-feedback" id="fb-colores">✓ Guardado</div>
+  </div>
+
+  <!-- Textos hero -->
+  <div class="editor-section">
+    <div class="editor-section-header">Textos de la página</div>
+    <div class="editor-field"><label>Título principal</label><input type="text" id="ed-titulo" placeholder="AUREUS"></div>
+    <div class="editor-field"><label>Subtítulo</label><input type="text" id="ed-subtitulo" placeholder="Luthería · Reparación · Modificación"></div>
+    <div class="editor-field"><label>Descripción del hero</label><textarea id="ed-descripcion" placeholder="Cotiza aquí los servicios…"></textarea></div>
+    <div class="editor-field"><label>Título del CTA (botón de contacto)</label><input type="text" id="ed-cta-titulo" placeholder="¿Listo para coordinar tu pega?"></div>
+    <div class="editor-field"><label>Texto del CTA</label><textarea id="ed-cta-texto" placeholder="Escríbeme con tu cotización…"></textarea></div>
+    <button class="btn-save-section" onclick="guardarSeccion('textos')">Guardar textos</button>
+    <div class="save-feedback" id="fb-textos">✓ Guardado</div>
+  </div>
+
+  <!-- Servicios cotizador -->
+  <div class="editor-section">
+    <div class="editor-section-header">Servicios del cotizador público</div>
+    <div class="editor-tipo-tabs">
+      <button class="editor-tipo-tab activo" onclick="setEditorTipo('electrica',this)">Eléctrica</button>
+      <button class="editor-tipo-tab" onclick="setEditorTipo('bajo',this)">Bajo</button>
+      <button class="editor-tipo-tab" onclick="setEditorTipo('acustico',this)">Acústico</button>
+    </div>
+    <div class="editor-modo-toggle">
+      <button class="editor-modo-btn activo" id="ed-modo-basico" onclick="setEditorModo('basico')">Básico</button>
+      <button class="editor-modo-btn" id="ed-modo-avanzado" onclick="setEditorModo('avanzado')">Avanzado</button>
+    </div>
+    <div id="editor-servicios-list"></div>
+    <button class="btn-add" onclick="agregarServicioCotizador()" style="border-top:1px solid var(--borde)">＋ &nbsp;Agregar servicio</button>
+    <button class="btn-save-section" onclick="guardarServicios()">Guardar servicios</button>
+    <div class="save-feedback" id="fb-servicios">✓ Guardado</div>
+  </div>
+</div>
+
+<!-- MODAL FINALIZAR -->
 <div class="modal-overlay" id="modal-finalizar">
   <div class="modal">
     <h2>Finalizar pega</h2>
-    <p>Confirma los datos antes de guardar.</p>
+    <p>Confirma antes de guardar.</p>
     <div class="modal-field"><label>Cliente</label><input type="text" id="m-cliente" readonly></div>
     <div class="modal-field"><label>Instrumento</label><input type="text" id="m-instrumento" readonly></div>
-    <div class="modal-field"><label>Total a cobrar</label><input type="text" id="m-total" readonly style="color:var(--oro);font-size:1.05rem"></div>
-    <div class="modal-field"><label>Fecha de entrega real</label><input type="date" id="m-fecha-entrega"></div>
+    <div class="modal-field"><label>Total</label><input type="text" id="m-total" readonly style="color:var(--oro);font-size:1.05rem"></div>
+    <div class="modal-field"><label>Fecha entrega real</label><input type="date" id="m-fecha-entrega"></div>
     <div class="modal-btns">
       <button class="btn-ghost" onclick="cerrarModal('modal-finalizar')">Cancelar</button>
       <button class="btn-primary" id="btn-guardar" onclick="finalizarPega()">Guardar pega</button>
@@ -648,654 +355,494 @@
   </div>
 </div>
 
-<!-- ═══════════ MODAL CALENDAR ═══════════ -->
+<!-- MODAL CALENDAR -->
 <div class="modal-overlay" id="modal-calendar">
   <div class="modal">
     <h2>Agendar entrega</h2>
-    <p>Crea un evento en tu Google Calendar para la entrega.</p>
     <div class="modal-field"><label>Título</label><input type="text" id="cal-titulo"></div>
     <div class="modal-field"><label>Fecha</label><input type="date" id="cal-fecha"></div>
     <div class="modal-field"><label>Hora</label><input type="time" id="cal-hora" value="18:00"></div>
     <div class="modal-btns">
       <button class="btn-ghost" onclick="cerrarModal('modal-calendar')">Cancelar</button>
-      <button class="btn-primary" id="btn-cal" onclick="agendarCalendar()">Agendar en Calendar</button>
+      <button class="btn-primary" onclick="agendarCalendar()">Agendar en Calendar</button>
     </div>
   </div>
 </div>
 
 <script>
-// ══════════════════════════════════════════════════
-// CONFIG SUPABASE — rellena con tus credenciales
-// ══════════════════════════════════════════════════
-const SUPABASE_URL = 'https://jvrplgmbmtbzpfrcgsiv.supabase.co'
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp2cnBsZ21ibXRienBmcmNnc2l2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI4NzQxMjEsImV4cCI6MjA5ODQ1MDEyMX0.YumJsAOguuBXg8BqgVAGrOHStetSQzhn3EVaM3mSrlU'
+const SUPABASE_URL='https://jvrplgmbmtbzpfrcgsiv.supabase.co'
+const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp2cnBsZ21ibXRienBmcmNnc2l2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI4NzQxMjEsImV4cCI6MjA5ODQ1MDEyMX0.YumJsAOguuBXg8BqgVAGrOHStetSQzhn3EVaM3mSrlU'
+let sb=null
+try{sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);setSyncDot('ok')}catch(e){setSyncDot('err')}
+function setSyncDot(s){const d=document.getElementById('syncDot');if(!d)return;d.className='sync-dot '+s}
 
-let sb = null
-try {
-  if (!SUPABASE_URL.includes('TU_')) {
-    sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
-    setSyncDot('ok')
-  } else {
-    setSyncDot('err')
-  }
-} catch(e) { setSyncDot('err') }
-
-function setSyncDot(state) {
-  const d = document.getElementById('syncDot')
-  if (!d) return
-  d.className = 'sync-dot ' + state
-  d.title = state === 'ok' ? 'Conectado a la nube' : state === 'loading' ? 'Sincronizando…' : 'Sin conexión a la nube (modo local)'
-}
-
-// ══════════════════════════════════════════════════
-// SERVICIOS DEFAULT POR TIPO
-// ══════════════════════════════════════════════════
-const SERVICIOS_DEFAULT = {
-  electrica: [
-    { cat:'Setup & Ajuste',   nombre:'Calibración y octavación',             horas:0.5  },
-    { cat:'Setup & Ajuste',   nombre:'Ajuste de acción (cejilla + cuello)',   horas:0.5  },
-    { cat:'Setup & Ajuste',   nombre:'Setup completo (sin trémolo)',          horas:2    },
-    { cat:'Setup & Ajuste',   nombre:'Ajuste Floyd Rose',                     horas:2    },
-    { cat:'Setup & Ajuste',   nombre:'Ajuste Bigsby / trémolo vintage',       horas:1    },
-    { cat:'Trastes',          nombre:'Nivelado de trastes',                   horas:1.5  },
-    { cat:'Trastes',          nombre:'Recoronado de trastes',                 horas:0.75 },
-    { cat:'Trastes',          nombre:'Nivelado + recoronado completo',        horas:2.5  },
-    { cat:'Trastes',          nombre:'Refret completo',                       horas:5    },
-    { cat:'Electrónica',      nombre:'Re cableado completo',                  horas:1.5  },
-    { cat:'Electrónica',      nombre:'Instalación de pastillas',              horas:1    },
-    { cat:'Electrónica',      nombre:'Cambio potenciómetros / switch',        horas:0.5  },
-    { cat:'Electrónica',      nombre:'Blindaje de cavidades',                 horas:1    },
-    { cat:'Electrónica',      nombre:'Instalación preamp activo',             horas:1.5  },
-    { cat:'Hardware',         nombre:'Cambio de puente (fijo)',               horas:0.75 },
-    { cat:'Hardware',         nombre:'Instalación Floyd Rose',                horas:3    },
-    { cat:'Hardware',         nombre:'Cambio de clavijero',                   horas:0.75 },
-    { cat:'Hardware',         nombre:'Cambio de cejilla',                     horas:1    },
-    { cat:'Estética',         nombre:'Relic / envejecido',                    horas:3    },
-    { cat:'Estética',         nombre:'Limpieza profunda + acondicionado',     horas:1    },
-    { cat:'Estética',         nombre:'Cambio de escudo / pickguard',          horas:0.75 },
-    { cat:'Modificaciones',   nombre:'Ruteado de cavidad nueva',              horas:2.5  },
-    { cat:'Modificaciones',   nombre:'Modificación de mástil',                horas:3    },
-    { cat:'Modificaciones',   nombre:'Instalación stop tail / TP',            horas:1    },
+// ── SERVICIOS TALLER ──────────────────────────────────────────
+const SERVICIOS_DEFAULT={
+  electrica:[
+    {cat:'Setup & Ajuste',nombre:'Calibración y octavación',horas:.5},
+    {cat:'Setup & Ajuste',nombre:'Ajuste de acción',horas:.5},
+    {cat:'Setup & Ajuste',nombre:'Setup completo (sin trémolo)',horas:2},
+    {cat:'Setup & Ajuste',nombre:'Ajuste Floyd Rose',horas:2},
+    {cat:'Setup & Ajuste',nombre:'Ajuste Bigsby / trémolo vintage',horas:1},
+    {cat:'Trastes',nombre:'Nivelado de trastes',horas:1.5},
+    {cat:'Trastes',nombre:'Recoronado de trastes',horas:.75},
+    {cat:'Trastes',nombre:'Nivelado + recoronado completo',horas:2.5},
+    {cat:'Trastes',nombre:'Refret completo',horas:5},
+    {cat:'Electrónica',nombre:'Re cableado completo',horas:1.5},
+    {cat:'Electrónica',nombre:'Instalación de pastillas',horas:1},
+    {cat:'Electrónica',nombre:'Cambio potenciómetros / switch',horas:.5},
+    {cat:'Electrónica',nombre:'Instalación preamp activo',horas:1.5},
+    {cat:'Hardware',nombre:'Cambio de puente (fijo)',horas:.75},
+    {cat:'Hardware',nombre:'Instalación Floyd Rose',horas:3},
+    {cat:'Hardware',nombre:'Cambio de clavijero',horas:.75},
+    {cat:'Hardware',nombre:'Cambio de cejilla',horas:1},
+    {cat:'Estética',nombre:'Relic / envejecido',horas:3},
+    {cat:'Estética',nombre:'Limpieza profunda + acondicionado',horas:1},
+    {cat:'Estética',nombre:'Cambio de escudo / pickguard',horas:.75},
+    {cat:'Modificaciones',nombre:'Ruteado de cavidad nueva',horas:2.5},
+    {cat:'Modificaciones',nombre:'Modificación de mástil',horas:3},
+    {cat:'Modificaciones',nombre:'Instalación stop tail / TP',horas:1},
   ],
-  bajo: [
-    { cat:'Setup & Ajuste',   nombre:'Calibración y octavación',             horas:0.5  },
-    { cat:'Setup & Ajuste',   nombre:'Ajuste de acción (cejilla + cuello)',   horas:0.5  },
-    { cat:'Setup & Ajuste',   nombre:'Setup completo',                        horas:2    },
-    { cat:'Trastes',          nombre:'Nivelado de trastes',                   horas:2    },
-    { cat:'Trastes',          nombre:'Recoronado de trastes',                 horas:1    },
-    { cat:'Trastes',          nombre:'Refret completo',                       horas:6    },
-    { cat:'Trastes',          nombre:'Conversión fretted → fretless',         horas:4    },
-    { cat:'Electrónica',      nombre:'Re cableado completo',                  horas:1.5  },
-    { cat:'Electrónica',      nombre:'Instalación de pastillas',              horas:1    },
-    { cat:'Electrónica',      nombre:'Cambio potenciómetros / switch',        horas:0.5  },
-    { cat:'Electrónica',      nombre:'Instalación preamp activo',             horas:2    },
-    { cat:'Hardware',         nombre:'Cambio de puente',                      horas:0.75 },
-    { cat:'Hardware',         nombre:'Cambio de clavijero',                   horas:0.75 },
-    { cat:'Hardware',         nombre:'Cambio de cejilla',                     horas:1    },
-    { cat:'Estética',         nombre:'Limpieza profunda + acondicionado',     horas:1    },
-    { cat:'Estética',         nombre:'Relic / envejecido',                    horas:3    },
-    { cat:'Modificaciones',   nombre:'Ruteado de cavidad nueva',              horas:2.5  },
+  bajo:[
+    {cat:'Setup & Ajuste',nombre:'Calibración y octavación',horas:.5},
+    {cat:'Setup & Ajuste',nombre:'Ajuste de acción',horas:.5},
+    {cat:'Setup & Ajuste',nombre:'Setup completo',horas:2},
+    {cat:'Trastes',nombre:'Nivelado de trastes',horas:2},
+    {cat:'Trastes',nombre:'Recoronado de trastes',horas:1},
+    {cat:'Trastes',nombre:'Refret completo',horas:6},
+    {cat:'Trastes',nombre:'Conversión con trastes → sin trastes',horas:4},
+    {cat:'Electrónica',nombre:'Re cableado completo',horas:1.5},
+    {cat:'Electrónica',nombre:'Instalación de pastillas',horas:1},
+    {cat:'Electrónica',nombre:'Cambio potenciómetros / switch',horas:.5},
+    {cat:'Electrónica',nombre:'Instalación preamp activo',horas:2},
+    {cat:'Hardware',nombre:'Cambio de puente',horas:.75},
+    {cat:'Hardware',nombre:'Cambio de clavijero',horas:.75},
+    {cat:'Hardware',nombre:'Cambio de cejilla',horas:1},
+    {cat:'Estética',nombre:'Limpieza profunda + acondicionado',horas:1},
+    {cat:'Estética',nombre:'Relic / envejecido',horas:3},
+    {cat:'Modificaciones',nombre:'Ruteado de cavidad nueva',horas:2.5},
   ],
-  acustico: [
-    { cat:'Setup & Ajuste',   nombre:'Calibración y ajuste de acción',        horas:1    },
-    { cat:'Setup & Ajuste',   nombre:'Ajuste de cejilla (rebaje)',             horas:1    },
-    { cat:'Setup & Ajuste',   nombre:'Setup completo',                         horas:2    },
-    { cat:'Trastes',          nombre:'Nivelado de trastes',                    horas:1.5  },
-    { cat:'Trastes',          nombre:'Recoronado de trastes',                  horas:0.75 },
-    { cat:'Trastes',          nombre:'Refret completo',                        horas:5    },
-    { cat:'Cejilla & Hueso',  nombre:'Cejilla de hueso (fabricación)',         horas:1.5  },
-    { cat:'Cejilla & Hueso',  nombre:'Hueso de puente (fabricación)',          horas:1.5  },
-    { cat:'Cejilla & Hueso',  nombre:'Cejilla + hueso (ambos)',                horas:2.5  },
-    { cat:'Electrónica',      nombre:'Instalación pastilla undersaddle',       horas:1.5  },
-    { cat:'Electrónica',      nombre:'Instalación preamp + pastilla',          horas:2    },
-    { cat:'Reparaciones',     nombre:'Pegado de tapa / fondo',                 horas:3    },
-    { cat:'Reparaciones',     nombre:'Reparación unión mástil-cuerpo',         horas:4    },
-    { cat:'Reparaciones',     nombre:'Pegado de puente (bridge)',              horas:2    },
-    { cat:'Reparaciones',     nombre:'Reparación de rajadura',                 horas:2.5  },
-    { cat:'Estética',         nombre:'Limpieza profunda + acondicionado',      horas:1    },
-    { cat:'Estética',         nombre:'Acabado / barniz (por zona)',             horas:3    },
+  acustico:[
+    {cat:'Setup & Ajuste',nombre:'Calibración y ajuste de acción',horas:1},
+    {cat:'Setup & Ajuste',nombre:'Ajuste de cejilla (rebaje)',horas:1},
+    {cat:'Setup & Ajuste',nombre:'Setup completo',horas:2},
+    {cat:'Trastes',nombre:'Nivelado de trastes',horas:1.5},
+    {cat:'Trastes',nombre:'Recoronado de trastes',horas:.75},
+    {cat:'Trastes',nombre:'Refret completo',horas:5},
+    {cat:'Cejilla',nombre:'Cejilla de hueso (fabricación)',horas:1.5},
+    {cat:'Electrónica',nombre:'Instalación pastilla undersaddle',horas:1.5},
+    {cat:'Electrónica',nombre:'Instalación preamp + pastilla',horas:2},
+    {cat:'Reparaciones',nombre:'Pegado de tapa / fondo',horas:3},
+    {cat:'Reparaciones',nombre:'Reparación unión mástil-cuerpo',horas:4},
+    {cat:'Reparaciones',nombre:'Pegado de puente (bridge)',horas:2},
+    {cat:'Reparaciones',nombre:'Reparación de rajadura',horas:2.5},
+    {cat:'Estética',nombre:'Limpieza profunda + acondicionado',horas:1},
+    {cat:'Estética',nombre:'Acabado / barniz (por zona)',horas:3},
   ],
 }
+function cargarPresets(){try{const s=localStorage.getItem('aureus_presets_v3');return s?JSON.parse(s):JSON.parse(JSON.stringify(SERVICIOS_DEFAULT))}catch{return JSON.parse(JSON.stringify(SERVICIOS_DEFAULT))}}
+function guardarPresets(){localStorage.setItem('aureus_presets_v3',JSON.stringify(presets))}
+function cargarHistorialLocal(){try{return JSON.parse(localStorage.getItem('aureus_historial_v3')||'[]')}catch{return[]}}
+function guardarHistorialLocal(){localStorage.setItem('aureus_historial_v3',JSON.stringify(historial))}
 
-function cargarPresets() {
-  try {
-    const s = localStorage.getItem('aureus_presets_v3')
-    return s ? JSON.parse(s) : JSON.parse(JSON.stringify(SERVICIOS_DEFAULT))
-  } catch { return JSON.parse(JSON.stringify(SERVICIOS_DEFAULT)) }
+let presets=cargarPresets(),historial=cargarHistorialLocal()
+let tipoActual='electrica',customServicios=[],piezas=[],seccionNotas={},pegaCalendar=null
+
+// ── SUPABASE PEGAS ────────────────────────────────────────────
+async function cargarHistorialNube(){
+  if(!sb)return;setSyncDot('loading')
+  try{const{data,error}=await sb.from('pegas').select('*').order('created_at',{ascending:false})
+    if(error)throw error;historial=data||[];guardarHistorialLocal();setSyncDot('ok')}
+  catch(e){setSyncDot('err')}
 }
-function guardarPresets() { localStorage.setItem('aureus_presets_v3', JSON.stringify(presets)) }
+async function guardarPegaNube(p){if(!sb)return;setSyncDot('loading');try{await sb.from('pegas').insert([p]);setSyncDot('ok')}catch(e){setSyncDot('err')}}
+async function eliminarPegaNube(id){if(!sb)return;try{await sb.from('pegas').delete().eq('id',id)}catch(e){}}
 
-function cargarHistorialLocal() {
-  try { return JSON.parse(localStorage.getItem('aureus_historial_v3') || '[]') } catch { return [] }
-}
-function guardarHistorialLocal() { localStorage.setItem('aureus_historial_v3', JSON.stringify(historial)) }
-
-let presets        = cargarPresets()
-let historial      = cargarHistorialLocal()
-let tipoActual     = 'electrica'
-let customServicios = []
-let piezas         = []
-let seccionNotas   = {}   // { "Setup & Ajuste": "texto...", ... }
-let pegaCalendar   = null
-
-// ══════════════════════════════════════════════════
-// SUPABASE — cargar historial
-// ══════════════════════════════════════════════════
-async function cargarHistorialNube() {
-  if (!sb) return
-  setSyncDot('loading')
-  try {
-    const { data, error } = await sb.from('pegas').select('*').order('created_at', { ascending: false })
-    if (error) throw error
-    historial = data || []
-    guardarHistorialLocal()
-    setSyncDot('ok')
-  } catch(e) {
-    console.error('Supabase load error:', e)
-    setSyncDot('err')
-  }
+// ── TIPO ──────────────────────────────────────────────────────
+function setTipo(tipo){
+  tipoActual=tipo
+  document.querySelectorAll('.tipo-btn').forEach(b=>b.classList.toggle('activo',b.dataset.tipo===tipo))
+  seccionNotas={};renderSecciones();calcular()
 }
 
-async function guardarPegaNube(pega) {
-  if (!sb) return
-  setSyncDot('loading')
-  try {
-    const { error } = await sb.from('pegas').insert([pega])
-    if (error) throw error
-    setSyncDot('ok')
-  } catch(e) {
-    console.error('Supabase save error:', e)
-    setSyncDot('err')
-  }
-}
-
-async function eliminarPegaNube(id) {
-  if (!sb) return
-  try { await sb.from('pegas').delete().eq('id', id) } catch(e) { console.error(e) }
-}
-
-// ══════════════════════════════════════════════════
-// TIPO
-// ══════════════════════════════════════════════════
-function setTipo(tipo) {
-  tipoActual = tipo
-  document.querySelectorAll('.tipo-btn').forEach(b => b.classList.toggle('activo', b.dataset.tipo === tipo))
-  seccionNotas = {}
-  renderSecciones()
-  calcular()
-}
-
-// ══════════════════════════════════════════════════
-// SECCIONES DE SERVICIOS
-// ══════════════════════════════════════════════════
-function renderSecciones() {
-  const container = document.getElementById('secciones-servicios')
-  container.innerHTML = ''
-  const lista = presets[tipoActual] || []
-
-  const grupos = {}
-  lista.forEach((s, idx) => {
-    if (!grupos[s.cat]) grupos[s.cat] = []
-    grupos[s.cat].push({ ...s, idx })
-  })
-
-  Object.entries(grupos).forEach(([cat, items]) => {
-    const card = document.createElement('div')
-    card.className = 'card'
-    card.innerHTML = `<div class="card-header">${cat}</div>`
-
-    items.forEach(s => {
-      const div = document.createElement('div')
-      div.className = 'servicio'
-      div.dataset.idx = s.idx
-      div.innerHTML = `
-        <div class="servicio-info">
-          <input type="checkbox" id="sv${s.idx}">
-          <label class="servicio-nombre" for="sv${s.idx}">${s.nombre}</label>
-        </div>
-        <div class="servicio-horas">
-          <input type="number" value="${s.horas}" step="0.25" min="0.25">
-          <span>h</span>
-        </div>`
-      div.querySelector('input[type="checkbox"]').addEventListener('change', function() {
-        div.classList.toggle('activo', this.checked)
-        calcular()
-      })
-      div.querySelector('.servicio-horas input').addEventListener('input', calcular)
+// ── SECCIONES SERVICIOS ───────────────────────────────────────
+function renderSecciones(){
+  const container=document.getElementById('secciones-servicios');container.innerHTML=''
+  const lista=presets[tipoActual]||[];const grupos={}
+  lista.forEach((s,idx)=>{if(!grupos[s.cat])grupos[s.cat]=[];grupos[s.cat].push({...s,idx})})
+  Object.entries(grupos).forEach(([cat,items])=>{
+    const card=document.createElement('div');card.className='card'
+    card.innerHTML=`<div class="card-header">${cat}</div>`
+    items.forEach(s=>{
+      const div=document.createElement('div');div.className='servicio';div.dataset.idx=s.idx
+      div.innerHTML=`<div class="servicio-info"><input type="checkbox" id="sv${s.idx}"><label class="servicio-nombre" for="sv${s.idx}">${s.nombre}</label></div><div class="servicio-horas"><input type="number" value="${s.horas}" step="0.25" min="0.25"><span>h</span></div>`
+      div.querySelector('input[type="checkbox"]').addEventListener('change',function(){div.classList.toggle('activo',this.checked);calcular()})
+      div.querySelector('.servicio-horas input').addEventListener('input',calcular)
       card.appendChild(div)
     })
-
-    // Nota por sección
-    const notaWrap = document.createElement('div')
-    notaWrap.className = 'seccion-nota'
-    const ta = document.createElement('textarea')
-    ta.placeholder = `Notas de ${cat.toLowerCase()}…`
-    ta.value = seccionNotas[cat] || ''
-    ta.addEventListener('input', () => { seccionNotas[cat] = ta.value })
-    const lbl = document.createElement('label')
-    lbl.textContent = 'Nota de esta sección'
-    notaWrap.appendChild(lbl)
-    notaWrap.appendChild(ta)
-    card.appendChild(notaWrap)
-
-    container.appendChild(card)
+    const nw=document.createElement('div');nw.className='seccion-nota'
+    const ta=document.createElement('textarea');ta.placeholder=`Notas de ${cat.toLowerCase()}…`;ta.value=seccionNotas[cat]||''
+    ta.addEventListener('input',()=>{seccionNotas[cat]=ta.value})
+    const lb=document.createElement('label');lb.textContent='Nota de esta sección'
+    nw.appendChild(lb);nw.appendChild(ta);card.appendChild(nw);container.appendChild(card)
   })
 }
 
-// ══════════════════════════════════════════════════
-// CUSTOM
-// ══════════════════════════════════════════════════
-function agregarCustom() {
-  customServicios.push({ id: Date.now(), nombre: '', horas: 1, activo: true })
-  renderCustom()
-}
-
-function renderCustom() {
-  const list = document.getElementById('custom-list')
-  list.innerHTML = ''
-  customServicios.forEach(s => {
-    const div = document.createElement('div')
-    div.className = 'servicio servicio-custom' + (s.activo ? ' activo' : '')
-    div.innerHTML = `
-      <div class="servicio-info">
-        <input type="checkbox" ${s.activo ? 'checked' : ''}>
-        <input class="nombre-input" type="text" placeholder="Nombre del servicio…" value="${s.nombre}">
-      </div>
-      <div class="servicio-horas" style="opacity:${s.activo?1:0.25}">
-        <input type="number" value="${s.horas}" step="0.25" min="0.25">
-        <span>h</span>
-        <button class="btn-rm">✕</button>
-      </div>`
-    div.querySelector('input[type="checkbox"]').addEventListener('change', function() {
-      s.activo = this.checked
-      div.classList.toggle('activo', s.activo)
-      div.querySelector('.servicio-horas').style.opacity = s.activo ? 1 : 0.25
-      calcular()
-    })
-    div.querySelector('.nombre-input').addEventListener('input', e => { s.nombre = e.target.value; calcular() })
-    div.querySelector('.servicio-horas input[type="number"]').addEventListener('input', e => { s.horas = parseFloat(e.target.value)||0; calcular() })
-    div.querySelector('.btn-rm').addEventListener('click', () => {
-      customServicios = customServicios.filter(x => x.id !== s.id)
-      renderCustom(); calcular()
-    })
+// ── CUSTOM ────────────────────────────────────────────────────
+function agregarCustom(){customServicios.push({id:Date.now(),nombre:'',horas:1,activo:true});renderCustom()}
+function renderCustom(){
+  const list=document.getElementById('custom-list');list.innerHTML=''
+  customServicios.forEach(s=>{
+    const div=document.createElement('div');div.className='servicio servicio-custom'+(s.activo?' activo':'')
+    div.innerHTML=`<div class="servicio-info"><input type="checkbox" ${s.activo?'checked':''}><input class="nombre-input" type="text" placeholder="Nombre del servicio…" value="${s.nombre}"></div><div class="servicio-horas" style="opacity:${s.activo?1:.25}"><input type="number" value="${s.horas}" step="0.25" min="0.25"><span>h</span><button class="btn-rm">✕</button></div>`
+    div.querySelector('input[type="checkbox"]').addEventListener('change',function(){s.activo=this.checked;div.classList.toggle('activo',s.activo);div.querySelector('.servicio-horas').style.opacity=s.activo?1:.25;calcular()})
+    div.querySelector('.nombre-input').addEventListener('input',e=>{s.nombre=e.target.value;calcular()})
+    div.querySelector('.servicio-horas input[type="number"]').addEventListener('input',e=>{s.horas=parseFloat(e.target.value)||0;calcular()})
+    div.querySelector('.btn-rm').addEventListener('click',()=>{customServicios=customServicios.filter(x=>x.id!==s.id);renderCustom();calcular()})
     list.appendChild(div)
   })
 }
 
-// ══════════════════════════════════════════════════
-// PIEZAS
-// ══════════════════════════════════════════════════
-function agregarPieza() {
-  piezas.push({ id: Date.now(), nombre: '', precio: 0, incluida: false })
-  renderPiezas()
-}
-
-function renderPiezas() {
-  const list = document.getElementById('piezas-list')
-  list.innerHTML = ''
-  piezas.forEach(p => {
-    const div = document.createElement('div')
-    div.className = 'pieza-row'
-    div.innerHTML = `
-      <input type="text" placeholder="Cuerdas, Floyd Rose, estaño…" value="${p.nombre}">
-      <input type="number" placeholder="$" value="${p.precio||''}" min="0" step="100">
-      <span class="badge${p.incluida?' on':''}">${p.incluida?'Yo la consigo':'Cliente'}</span>
-      <button class="btn-rm">✕</button>`
-    div.querySelector('input[type="text"]').addEventListener('input', e => { p.nombre = e.target.value; calcular() })
-    div.querySelector('input[type="number"]').addEventListener('input', e => { p.precio = parseFloat(e.target.value)||0; calcular() })
-    div.querySelector('.badge').addEventListener('click', function() {
-      p.incluida = !p.incluida
-      this.textContent = p.incluida ? 'Yo la consigo' : 'Cliente'
-      this.classList.toggle('on', p.incluida)
-      calcular()
-    })
-    div.querySelector('.btn-rm').addEventListener('click', () => {
-      piezas = piezas.filter(x => x.id !== p.id)
-      renderPiezas(); calcular()
-    })
+// ── PIEZAS ────────────────────────────────────────────────────
+function agregarPieza(){piezas.push({id:Date.now(),nombre:'',precio:0,incluida:false});renderPiezas()}
+function renderPiezas(){
+  const list=document.getElementById('piezas-list');list.innerHTML=''
+  piezas.forEach(p=>{
+    const div=document.createElement('div');div.className='pieza-row'
+    div.innerHTML=`<input type="text" placeholder="Cuerdas, Floyd Rose, estaño…" value="${p.nombre}"><input type="number" placeholder="$" value="${p.precio||''}" min="0" step="100"><span class="badge${p.incluida?' on':''}">${p.incluida?'Yo la consigo':'Cliente'}</span><button class="btn-rm">✕</button>`
+    div.querySelector('input[type="text"]').addEventListener('input',e=>{p.nombre=e.target.value;calcular()})
+    div.querySelector('input[type="number"]').addEventListener('input',e=>{p.precio=parseFloat(e.target.value)||0;calcular()})
+    div.querySelector('.badge').addEventListener('click',function(){p.incluida=!p.incluida;this.textContent=p.incluida?'Yo la consigo':'Cliente';this.classList.toggle('on',p.incluida);calcular()})
+    div.querySelector('.btn-rm').addEventListener('click',()=>{piezas=piezas.filter(x=>x.id!==p.id);renderPiezas();calcular()})
     list.appendChild(div)
   })
   calcular()
 }
 
-// ══════════════════════════════════════════════════
-// CALCULAR
-// ══════════════════════════════════════════════════
-function fmt(n) { return Math.round(n).toLocaleString('es-CL') }
-
-function calcular() {
-  const vh    = parseFloat(document.getElementById('valorHora').value) || 0
-  const extra = parseFloat(document.getElementById('tiempoExtra').value) || 0
-  let horas   = 0
-  const activos = []
-
-  document.querySelectorAll('#secciones-servicios .servicio').forEach(s => {
-    const cb = s.querySelector('input[type="checkbox"]')
-    const h  = s.querySelector('.servicio-horas input')
-    if (cb?.checked) {
-      horas += parseFloat(h?.value)||0
-      activos.push(s.querySelector('.servicio-nombre').textContent.trim())
-    }
+// ── CALCULAR ──────────────────────────────────────────────────
+function fmt(n){return Math.round(n).toLocaleString('es-CL')}
+function calcular(){
+  const vh=parseFloat(document.getElementById('valorHora').value)||0
+  const extra=parseFloat(document.getElementById('tiempoExtra').value)||0
+  let horas=0;const activos=[]
+  document.querySelectorAll('#secciones-servicios .servicio').forEach(s=>{
+    const cb=s.querySelector('input[type="checkbox"]'),h=s.querySelector('.servicio-horas input')
+    if(cb?.checked){horas+=parseFloat(h?.value)||0;activos.push(s.querySelector('.servicio-nombre').textContent.trim())}
   })
-
-  customServicios.forEach(s => {
-    if (s.activo) { horas += s.horas||0; if (s.nombre) activos.push(s.nombre) }
-  })
-
-  horas += extra
-  const mo        = horas * vh
-  const partesInc = piezas.filter(p=>p.incluida).reduce((a,p)=>a+(p.precio||0),0)
-  const partesRef = piezas.filter(p=>!p.incluida).reduce((a,p)=>a+(p.precio||0),0)
-  const total     = mo + partesInc
-
-  document.getElementById('res-horas').textContent   = horas.toLocaleString('es-CL',{maximumFractionDigits:2}) + ' h'
-  document.getElementById('res-mo').textContent      = '$' + fmt(mo)
-  document.getElementById('res-partes').textContent  = '$' + fmt(partesInc)
-  document.getElementById('res-sub').textContent     = '$' + fmt(total)
-  document.getElementById('res-pref').textContent    = partesRef > 0 ? '$' + fmt(partesRef) : '—'
-  document.getElementById('res-total').textContent   = fmt(total)
-  document.getElementById('res-tags').textContent    = activos.length ? activos.join(' · ') : 'Selecciona los servicios realizados'
-
-  return { horas, mo, partesInc, partesRef, total, activos, vh }
+  customServicios.forEach(s=>{if(s.activo){horas+=s.horas||0;if(s.nombre)activos.push(s.nombre)}})
+  horas+=extra
+  const mo=horas*vh,partesInc=piezas.filter(p=>p.incluida).reduce((a,p)=>a+(p.precio||0),0)
+  const partesRef=piezas.filter(p=>!p.incluida).reduce((a,p)=>a+(p.precio||0),0),total=mo+partesInc
+  document.getElementById('res-horas').textContent=horas.toLocaleString('es-CL',{maximumFractionDigits:2})+' h'
+  document.getElementById('res-mo').textContent='$'+fmt(mo)
+  document.getElementById('res-partes').textContent='$'+fmt(partesInc)
+  document.getElementById('res-sub').textContent='$'+fmt(total)
+  document.getElementById('res-pref').textContent=partesRef>0?'$'+fmt(partesRef):'—'
+  document.getElementById('res-total').textContent=fmt(total)
+  document.getElementById('res-tags').textContent=activos.length?activos.join(' · '):'Selecciona los servicios realizados'
+  return{horas,mo,partesInc,partesRef,total,activos,vh}
 }
 
-// ══════════════════════════════════════════════════
-// MODAL FINALIZAR
-// ══════════════════════════════════════════════════
-function abrirModalFinalizar() {
-  const { total } = calcular()
-  const cliente     = document.getElementById('cliente').value.trim()
-  const instrumento = document.getElementById('instrumento').value.trim()
-  if (!cliente && !instrumento) {
-    alert('Agrega al menos cliente o instrumento antes de guardar.')
-    return
-  }
-  document.getElementById('m-cliente').value     = cliente || '—'
-  document.getElementById('m-instrumento').value = instrumento || '—'
-  document.getElementById('m-total').value       = '$' + fmt(total)
-  const entrega = document.getElementById('fechaEntrega').value
-  document.getElementById('m-fecha-entrega').value = entrega || new Date().toISOString().split('T')[0]
+// ── MODAL FINALIZAR ───────────────────────────────────────────
+function abrirModalFinalizar(){
+  const{total}=calcular()
+  const cliente=document.getElementById('cliente').value.trim()
+  const instrumento=document.getElementById('instrumento').value.trim()
+  if(!cliente&&!instrumento){alert('Agrega al menos cliente o instrumento.');return}
+  document.getElementById('m-cliente').value=cliente||'—'
+  document.getElementById('m-instrumento').value=instrumento||'—'
+  document.getElementById('m-total').value='$'+fmt(total)
+  document.getElementById('m-fecha-entrega').value=document.getElementById('fechaEntrega').value||new Date().toISOString().split('T')[0]
   document.getElementById('modal-finalizar').classList.add('open')
 }
-
-function cerrarModal(id) { document.getElementById(id).classList.remove('open') }
-
-async function finalizarPega() {
-  const btn = document.getElementById('btn-guardar')
-  btn.disabled = true; btn.textContent = 'Guardando…'
-
-  const { horas, mo, partesInc, partesRef, total, activos, vh } = calcular()
-
-  const pega = {
-    tipo:          tipoActual,
-    cliente:       document.getElementById('cliente').value.trim() || '—',
-    instrumento:   document.getElementById('instrumento').value.trim() || '—',
-    fecha_recibido: document.getElementById('fechaRecibido').value || null,
-    fecha_entrega:  document.getElementById('m-fecha-entrega').value || null,
-    horas, mo, partes_inc: partesInc, partes_ref: partesRef, total, vh,
-    activos:        activos,
-    notas:          document.getElementById('notas').value.trim(),
-    piezas:         piezas,
-    seccion_notas:  { ...seccionNotas },
-    created_at:     new Date().toISOString(),
-  }
-
-  // Guardar en nube o local
-  if (sb) {
-    await guardarPegaNube(pega)
-    await cargarHistorialNube()
-  } else {
-    pega.id = Date.now()
-    historial.unshift(pega)
-    guardarHistorialLocal()
-  }
-
-  btn.disabled = false; btn.textContent = 'Guardar pega'
-  cerrarModal('modal-finalizar')
-  resetear()
-  switchNav('historial')
+function cerrarModal(id){document.getElementById(id).classList.remove('open')}
+async function finalizarPega(){
+  const btn=document.getElementById('btn-guardar');btn.disabled=true;btn.textContent='Guardando…'
+  const{horas,mo,partesInc,partesRef,total,activos,vh}=calcular()
+  const pega={tipo:tipoActual,cliente:document.getElementById('cliente').value.trim()||'—',instrumento:document.getElementById('instrumento').value.trim()||'—',fecha_recibido:document.getElementById('fechaRecibido').value||null,fecha_entrega:document.getElementById('m-fecha-entrega').value||null,horas,mo,partes_inc:partesInc,partes_ref:partesRef,total,vh,activos,notas:document.getElementById('notas').value.trim(),piezas,seccion_notas:{...seccionNotas},created_at:new Date().toISOString()}
+  if(sb){await guardarPegaNube(pega);await cargarHistorialNube()}else{pega.id=Date.now();historial.unshift(pega);guardarHistorialLocal()}
+  btn.disabled=false;btn.textContent='Guardar pega';cerrarModal('modal-finalizar');resetear();switchNav('historial')
 }
 
-// ══════════════════════════════════════════════════
-// HISTORIAL
-// ══════════════════════════════════════════════════
-function fmtFecha(str) {
-  if (!str) return '—'
-  const [y,m,d] = str.split('T')[0].split('-')
-  return `${d}/${m}/${y}`
-}
-
-function renderHistorial() {
-  const container = document.getElementById('historial-content')
-  const busq = (document.getElementById('busqueda')?.value || '').toLowerCase()
-  container.innerHTML = ''
-
-  const filtrado = historial.filter(p =>
-    !busq ||
-    (p.cliente||'').toLowerCase().includes(busq) ||
-    (p.instrumento||'').toLowerCase().includes(busq)
-  )
-
-  if (!filtrado.length) {
-    container.innerHTML = `<div class="empty-state">
-      ${busq ? 'Sin resultados para "' + busq + '"' : 'Aún no hay pegas guardadas.<br>Finaliza tu primera pega para verla acá.'}
-    </div>`
-    return
-  }
-
-  filtrado.forEach((p, i) => {
-    const tipoLabel = { electrica:'Eléctrica', bajo:'Bajo', acustico:'Acústico' }[p.tipo] || ''
-    const card = document.createElement('div')
-    card.className = 'pega-card'
-
-    // Notas de sección
-    let notasSec = ''
-    const sn = p.seccion_notas || {}
-    Object.entries(sn).filter(([,v])=>v).forEach(([k,v]) => {
-      notasSec += `<div class="sec-nota-item"><span class="sec-nota-label">${k}</span><div>${v}</div></div>`
-    })
-
-    card.innerHTML = `
-      <div class="pega-card-header" onclick="togglePega(this)">
-        <div>
-          <div class="pega-card-title">${p.cliente} · ${p.instrumento}</div>
-          <div class="pega-card-sub">${tipoLabel} · Recibido: ${fmtFecha(p.fecha_recibido)}</div>
-        </div>
-        <div class="pega-card-right">
-          <div class="pega-card-total">$${fmt(p.total||0)}</div>
-          <div class="pega-card-fecha">Entrega: ${fmtFecha(p.fecha_entrega)}</div>
-        </div>
-      </div>
-      <div class="pega-card-body">
-        <div><strong>Horas:</strong> ${(p.horas||0).toLocaleString('es-CL',{maximumFractionDigits:2})} h &nbsp;·&nbsp; <strong>Valor hora:</strong> $${fmt(p.vh||0)}</div>
-        <div><strong>Mano de obra:</strong> $${fmt(p.mo||0)} &nbsp;·&nbsp; <strong>Partes:</strong> $${fmt(p.partes_inc||0)}</div>
-        ${p.notas ? `<div><strong>Notas:</strong> ${p.notas}</div>` : ''}
-        ${notasSec}
-        ${(p.activos||[]).length ? `<div class="pega-tags">${p.activos.map(a=>`<span class="pega-tag">${a}</span>`).join('')}</div>` : ''}
-        <div class="pega-actions">
-          <button class="pega-btn cal" onclick="abrirCalModal(${i}, event)">📅 Agendar entrega</button>
-          <button class="pega-btn danger" onclick="eliminarPega('${p.id}', event)">Eliminar</button>
-        </div>
-      </div>`
+// ── HISTORIAL ─────────────────────────────────────────────────
+function fmtFecha(str){if(!str)return'—';const[y,m,d]=(str.split('T')[0]||str).split('-');return`${d}/${m}/${y}`}
+function renderHistorial(){
+  const container=document.getElementById('historial-content')
+  const busq=(document.getElementById('busqueda')?.value||'').toLowerCase()
+  container.innerHTML=''
+  const filtrado=historial.filter(p=>!busq||(p.cliente||'').toLowerCase().includes(busq)||(p.instrumento||'').toLowerCase().includes(busq))
+  if(!filtrado.length){container.innerHTML=`<div class="empty-state">${busq?'Sin resultados para "'+busq+'"':'Sin pegas guardadas aún.'}</div>`;return}
+  filtrado.forEach((p,i)=>{
+    const tl={electrica:'Eléctrica',bajo:'Bajo',acustico:'Acústico'}[p.tipo]||''
+    const card=document.createElement('div');card.className='pega-card'
+    let notasSec='';Object.entries(p.seccion_notas||{}).filter(([,v])=>v).forEach(([k,v])=>{notasSec+=`<div style="border-left:2px solid var(--oro-bajo);padding-left:10px"><span style="font-size:.62rem;color:var(--oro-bajo);text-transform:uppercase">${k}</span><div style="font-size:.76rem">${v}</div></div>`})
+    card.innerHTML=`<div class="pega-card-header" onclick="togglePega(this)"><div><div class="pega-card-title">${p.cliente} · ${p.instrumento}</div><div class="pega-card-sub">${tl} · Recibido: ${fmtFecha(p.fecha_recibido)}</div></div><div class="pega-card-right"><div class="pega-card-total">$${fmt(p.total||0)}</div><div class="pega-card-fecha">Entrega: ${fmtFecha(p.fecha_entrega)}</div></div></div><div class="pega-card-body"><div><strong>Horas:</strong> ${(p.horas||0).toFixed(2)} h · <strong>$/h:</strong> $${fmt(p.vh||0)}</div><div><strong>M.O.:</strong> $${fmt(p.mo||0)} · <strong>Partes:</strong> $${fmt(p.partes_inc||0)}</div>${p.notas?`<div><strong>Notas:</strong> ${p.notas}</div>`:''}${notasSec}${(p.activos||[]).length?`<div class="pega-tags">${p.activos.map(a=>`<span class="pega-tag">${a}</span>`).join('')}</div>`:''}<div class="pega-actions"><button class="pega-btn" style="border-color:#2a4a7a;color:var(--azul)" onclick="abrirCalModal(${i},event)">📅 Agendar</button><button class="pega-btn danger" onclick="eliminarPega('${p.id}',event)">Eliminar</button></div></div>`
     container.appendChild(card)
   })
 }
+function togglePega(h){h.nextElementSibling.classList.toggle('open')}
+async function eliminarPega(id,e){e.stopPropagation();if(!confirm('¿Eliminar esta pega?'))return;historial=historial.filter(p=>String(p.id)!==String(id));guardarHistorialLocal();await eliminarPegaNube(id);renderHistorial()}
 
-function togglePega(header) {
-  header.nextElementSibling.classList.toggle('open')
-}
-
-async function eliminarPega(id, e) {
-  e.stopPropagation()
-  if (!confirm('¿Eliminar esta pega del historial?')) return
-  historial = historial.filter(p => String(p.id) !== String(id))
-  guardarHistorialLocal()
-  await eliminarPegaNube(id)
-  renderHistorial()
-}
-
-// ══════════════════════════════════════════════════
-// GOOGLE CALENDAR
-// ══════════════════════════════════════════════════
-function abrirCalModal(idx, e) {
-  if (e) e.stopPropagation()
-  const busq = (document.getElementById('busqueda')?.value || '').toLowerCase()
-  const filtrado = historial.filter(p =>
-    !busq ||
-    (p.cliente||'').toLowerCase().includes(busq) ||
-    (p.instrumento||'').toLowerCase().includes(busq)
-  )
-  pegaCalendar = filtrado[idx]
-  if (!pegaCalendar) return
-  document.getElementById('cal-titulo').value = `Entrega · ${pegaCalendar.cliente} · ${pegaCalendar.instrumento}`
-  document.getElementById('cal-fecha').value  = (pegaCalendar.fecha_entrega||'').split('T')[0] || new Date().toISOString().split('T')[0]
-  document.getElementById('cal-hora').value   = '18:00'
+// ── CALENDAR ──────────────────────────────────────────────────
+function abrirCalModal(idx,e){
+  if(e)e.stopPropagation()
+  const busq=(document.getElementById('busqueda')?.value||'').toLowerCase()
+  const filtrado=historial.filter(p=>!busq||(p.cliente||'').toLowerCase().includes(busq)||(p.instrumento||'').toLowerCase().includes(busq))
+  pegaCalendar=filtrado[idx];if(!pegaCalendar)return
+  document.getElementById('cal-titulo').value=`Entrega · ${pegaCalendar.cliente} · ${pegaCalendar.instrumento}`
+  document.getElementById('cal-fecha').value=(pegaCalendar.fecha_entrega||'').split('T')[0]||new Date().toISOString().split('T')[0]
   document.getElementById('modal-calendar').classList.add('open')
 }
-
-function cerrarCalModal() {
-  cerrarModal('modal-calendar')
-  pegaCalendar = null
+function agendarCalendar(){
+  if(!pegaCalendar)return
+  const titulo=document.getElementById('cal-titulo').value.trim()
+  const fecha=document.getElementById('cal-fecha').value,hora=document.getElementById('cal-hora').value
+  if(!fecha||!hora){alert('Completa fecha y hora.');return}
+  const toGCal=(f,h)=>`${f.replace(/-/g,'')}T${h.replace(':','')}00`
+  const[fh,fm]=hora.split(':').map(Number),horaFin=`${String(fh+1).padStart(2,'0')}:${String(fm).padStart(2,'0')}`
+  const desc=encodeURIComponent([`Cliente: ${pegaCalendar.cliente}`,`Instrumento: ${pegaCalendar.instrumento}`,`Total: $${fmt(pegaCalendar.total||0)}`,pegaCalendar.notas?`Notas: ${pegaCalendar.notas}`:''].filter(Boolean).join('\n'))
+  const params=new URLSearchParams({action:'TEMPLATE',text:titulo,dates:`${toGCal(fecha,hora)}/${toGCal(fecha,horaFin)}`,details:desc})
+  cerrarModal('modal-calendar');window.open(`https://calendar.google.com/calendar/render?${params}`,'_blank')
 }
 
-function agendarCalendar() {
-  if (!pegaCalendar) return
-  const titulo = document.getElementById('cal-titulo').value.trim()
-  const fecha  = document.getElementById('cal-fecha').value
-  const hora   = document.getElementById('cal-hora').value
-  if (!fecha || !hora) { alert('Completa fecha y hora.'); return }
-
-  // Formatear fechas para Google Calendar (YYYYMMDDTHHmmss)
-  const toGCal = (f, h) => `${f.replace(/-/g,'')}T${h.replace(':','')}00`
-  const [fh, fm] = hora.split(':').map(Number)
-  const horaFin  = `${String(fh+1).padStart(2,'0')}:${String(fm).padStart(2,'0')}`
-
-  const desc = [
-    `Cliente: ${pegaCalendar.cliente}`,
-    `Instrumento: ${pegaCalendar.instrumento}`,
-    `Total: $${fmt(pegaCalendar.total||0)}`,
-    pegaCalendar.notas ? `Notas: ${pegaCalendar.notas}` : ''
-  ].filter(Boolean).join('\n')
-
-  const params = new URLSearchParams({
-    action:  'TEMPLATE',
-    text:    titulo,
-    dates:   `${toGCal(fecha, hora)}/${toGCal(fecha, horaFin)}`,
-    details: desc,
-  })
-
-  cerrarModal('modal-calendar')
-  window.open(`https://calendar.google.com/calendar/render?${params}`, '_blank')
-}
-
-// ══════════════════════════════════════════════════
-// CONFIG
-// ══════════════════════════════════════════════════
-const TIPO_LABELS = { electrica:'Eléctrica', bajo:'Bajo', acustico:'Acústico' }
-
-function renderConfig() {
-  const list = document.getElementById('config-list')
-  list.innerHTML = ''
-  ;['electrica','bajo','acustico'].forEach(tipo => {
-    const lbl = document.createElement('div')
-    lbl.className = 'config-section-label'
-    lbl.textContent = TIPO_LABELS[tipo]
-    list.appendChild(lbl)
-
-    presets[tipo].forEach((s, idx) => {
-      const div = document.createElement('div')
-      div.className = 'preset-row'
-      div.innerHTML = `
-        <span class="preset-cat">${s.cat}</span>
-        <input type="text" value="${s.nombre}">
-        <input type="number" value="${s.horas}" step="0.25" min="0.25">
-        <span style="font-size:0.66rem;color:var(--texto-bajo)">h</span>
-        <button class="btn-rm">✕</button>`
-      div.querySelector('input[type="text"]').addEventListener('input', e => {
-        presets[tipo][idx].nombre = e.target.value
-        guardarPresets()
-        if (tipo === tipoActual) renderSecciones()
-      })
-      div.querySelector('input[type="number"]').addEventListener('input', e => {
-        presets[tipo][idx].horas = parseFloat(e.target.value)||0
-        guardarPresets()
-      })
-      div.querySelector('.btn-rm').addEventListener('click', () => {
-        presets[tipo].splice(idx, 1)
-        guardarPresets(); renderConfig()
-        if (tipo === tipoActual) renderSecciones()
-      })
+// ── MIS SERVICIOS ─────────────────────────────────────────────
+const TIPO_LABELS={electrica:'Eléctrica',bajo:'Bajo',acustico:'Acústico'}
+function renderConfig(){
+  const list=document.getElementById('config-list');list.innerHTML=''
+  ;['electrica','bajo','acustico'].forEach(tipo=>{
+    const lbl=document.createElement('div');lbl.className='config-section-label';lbl.textContent=TIPO_LABELS[tipo];list.appendChild(lbl)
+    presets[tipo].forEach((s,idx)=>{
+      const div=document.createElement('div');div.className='preset-row'
+      div.innerHTML=`<span class="preset-cat">${s.cat}</span><input type="text" value="${s.nombre}"><input type="number" value="${s.horas}" step="0.25" min="0.25"><span style="font-size:.66rem;color:var(--texto-bajo)">h</span><button class="btn-rm">✕</button>`
+      div.querySelector('input[type="text"]').addEventListener('input',e=>{presets[tipo][idx].nombre=e.target.value;guardarPresets();if(tipo===tipoActual)renderSecciones()})
+      div.querySelector('input[type="number"]').addEventListener('input',e=>{presets[tipo][idx].horas=parseFloat(e.target.value)||0;guardarPresets()})
+      div.querySelector('.btn-rm').addEventListener('click',()=>{presets[tipo].splice(idx,1);guardarPresets();renderConfig();if(tipo===tipoActual)renderSecciones()})
       list.appendChild(div)
     })
+    const addRow=document.createElement('div');addRow.style.borderBottom='1px solid var(--borde)'
+    const addBtn=document.createElement('button');addBtn.className='btn-add';addBtn.textContent=`＋  Agregar a ${TIPO_LABELS[tipo]}`
+    addBtn.addEventListener('click',()=>{presets[tipo].push({cat:'Otro',nombre:'Nuevo servicio',horas:1});guardarPresets();renderConfig();if(tipo===tipoActual)renderSecciones()})
+    addRow.appendChild(addBtn);list.appendChild(addRow)
+  })
+}
 
-    const addRow = document.createElement('div')
-    addRow.style.borderBottom = '1px solid var(--borde)'
-    const addBtn = document.createElement('button')
-    addBtn.className = 'btn-add'
-    addBtn.textContent = `＋  Agregar servicio a ${TIPO_LABELS[tipo]}`
-    addBtn.addEventListener('click', () => {
-      presets[tipo].push({ cat:'Otro', nombre:'Nuevo servicio', horas:1 })
-      guardarPresets(); renderConfig()
-      if (tipo === tipoActual) renderSecciones()
+// ── COTIZACIONES ──────────────────────────────────────────────
+function fmtK(n){return n>=1000?(n/1000).toLocaleString('es-CL',{maximumFractionDigits:0})+'k':n}
+async function renderCotizaciones(){
+  const container=document.getElementById('cotizaciones-content');container.innerHTML='<div class="empty-state">Cargando…</div>'
+  if(!sb){container.innerHTML='<div class="empty-state">Sin conexión a Supabase.</div>';return}
+  try{
+    const{data,error}=await sb.from('cotizaciones').select('*').order('created_at',{ascending:false}).limit(50)
+    if(error)throw error
+    if(!data?.length){container.innerHTML='<div class="empty-state">No hay cotizaciones aún.<br>Aparecerán cuando alguien use tu página de clientes.</div>';return}
+    container.innerHTML=''
+    data.forEach(c=>{
+      const ec={pendiente:'#C9A84C',contactado:'#4C7FC9',aceptada:'#4CAF78',descartada:'#444'}[c.estado]||'#666'
+      const card=document.createElement('div');card.className='pega-card'
+      const srvTags=(c.servicios||[]).map(s=>`<span class="pega-tag">${s.nombre}</span>`).join('')
+      const tl={electrica:'Eléctrica',bajo:'Bajo',acustico:'Acústico'}[c.tipo]||c.tipo||''
+      card.innerHTML=`<div class="pega-card-header" onclick="togglePega(this)"><div><div class="pega-card-title">${tl} · ${c.modo==='avanzado'?'Avanzado':'Básico'}</div><div class="pega-card-sub">${fmtFecha(c.created_at)} · <span style="color:${ec}">${c.estado}</span></div></div><div class="pega-card-right"><div class="pega-card-total">$${fmtK(c.min_total||0)}–$${fmtK(c.max_total||0)}</div><div class="pega-card-fecha">${(c.servicios||[]).length} servicio(s)</div></div></div><div class="pega-card-body"><div class="pega-tags">${srvTags}</div><div class="pega-actions"><button class="pega-btn" style="border-color:var(--verde);color:var(--verde)" onclick="convertirCotizacion('${c.id}')">↗ Cargar en nueva pega</button><button class="pega-btn" onclick="cambiarEstadoCot('${c.id}','contactado')">Contactado</button><button class="pega-btn" onclick="cambiarEstadoCot('${c.id}','aceptada')">Aceptada</button><button class="pega-btn danger" onclick="cambiarEstadoCot('${c.id}','descartada')">Descartar</button></div></div>`
+      container.appendChild(card)
     })
-    addRow.appendChild(addBtn)
-    list.appendChild(addRow)
+  }catch(e){container.innerHTML='<div class="empty-state">Error al cargar.</div>'}
+}
+async function cambiarEstadoCot(id,estado){if(!sb)return;await sb.from('cotizaciones').update({estado}).eq('id',id);renderCotizaciones()}
+async function convertirCotizacion(id){
+  if(!sb)return
+  const{data}=await sb.from('cotizaciones').select('*').eq('id',id).single()
+  if(!data)return;switchNav('nueva');setTipo(data.tipo||'electrica')
+  const lista=(data.servicios||[]).map(s=>`• ${s.nombre}`).join('\n')
+  document.getElementById('notas').value=`[Cotización del cliente]\n${lista}\n\nEstimado: $${fmtK(data.min_total||0)} – $${fmtK(data.max_total||0)}`
+  await cambiarEstadoCot(id,'aceptada');window.scrollTo({top:0,behavior:'smooth'})
+}
+
+// ── EDITOR COTIZADOR ──────────────────────────────────────────
+let editorTipoActual='electrica',editorModoActual='basico',editorServiciosActual=[]
+
+const SERVICIOS_COT_DEFAULT={
+  electrica:{
+    basico:[
+      {cat:'Mantención',nombre:'Setup básico',desc_corta:'Alma, carritos, acción, pastillas y limpieza.',desc_larga:'Ajuste del alma, carritos del puente, acción, altura de pastillas y limpieza del diapasón. Se puede hacer con el cliente presente.',rango:[15000,25000]},
+      {cat:'Mantención',nombre:'Setup completo',desc_corta:'Alma, acción, octavación, pastillas, potenciómetros y limpieza.',desc_larga:'Revisión y ajuste completo: alma, acción, octavación, pastillas, limpieza del diapasón y potenciómetros.',rango:[25000,40000]},
+      {cat:'Mantención',nombre:'Limpieza profunda',desc_corta:'Limpieza del diapasón, cuerpo y hardware.',desc_larga:'Limpieza profunda del diapasón, cuerpo y hardware. Acondicionamiento general.',rango:[10000,18000]},
+      {cat:'Trastes',nombre:'Nivelado de trastes',desc_corta:'Elimina el trasteo y desigualdades.',desc_larga:'Nivelado de trastes para corregir desgaste y trasteo.',rango:[20000,35000]},
+      {cat:'Trastes',nombre:'Refret completo',desc_corta:'Reemplazo total de los trastes.',desc_larga:'Extracción de todos los trastes, revisión del diapasón e instalación de trastes nuevos.',rango:[60000,100000]},
+      {cat:'Electrónica',nombre:'Revisión eléctrica',desc_corta:'Diagnóstico y corrección de ruidos o fallos.',desc_larga:'Revisión y reconexión de conexiones defectuosas, soldaduras frías o errores de conexión.',rango:[10000,20000]},
+      {cat:'Electrónica',nombre:'Cambio de pastillas',desc_corta:'Instalación de pastillas nuevas.',desc_larga:'Instalación de pastillas con ajuste de altura y revisión del circuito.',rango:[12000,22000]},
+    ],
+    avanzado:[
+      {cat:'Setup',nombre:'Setup completo (sin trémolo)',desc_corta:'Truss rod, acción, cejilla, octavación.',desc_larga:'Ajuste completo de la geometría: alma, acción, octavación y limpieza del diapasón.',rango:[25000,40000]},
+      {cat:'Setup',nombre:'Ajuste Floyd Rose',desc_corta:'Setup + equilibrio del puente flotante.',desc_larga:'Todo el setup estándar más el equilibrio del Floyd Rose.',rango:[40000,60000]},
+      {cat:'Trastes',nombre:'Nivelado + recoronado',desc_corta:'Leveling, crowning y pulido.',desc_larga:'Nivelado, recoronado y pulido de todos los trastes.',rango:[28000,45000]},
+      {cat:'Trastes',nombre:'Refret completo',desc_corta:'Extracción e instalación de trastes nuevos.',desc_larga:'Trasteo completo con revisión del diapasón, nivelado, recoronado y pulido.',rango:[60000,100000]},
+      {cat:'Electrónica',nombre:'Re cableado completo',desc_corta:'Revisión y reconexión de la electrónica.',desc_larga:'Revisión y reconexión de conexiones defectuosas, soldaduras frías o errores de conexión.',rango:[18000,30000]},
+      {cat:'Electrónica',nombre:'Instalación de pastillas',desc_corta:'Montaje, soldadura y ajuste de altura.',desc_larga:'Instalación profesional con soldaduras limpias y ajuste de altura.',rango:[12000,22000]},
+      {cat:'Hardware',nombre:'Cambio de puente',desc_corta:'Instalación y ajuste de puente nuevo.',desc_larga:'Instalación de puente nuevo con ajuste de intonación y acción.',rango:[10000,18000]},
+      {cat:'Hardware',nombre:'Cambio de cejilla',desc_corta:'Fabricación o instalación de cejilla.',desc_larga:'Fabricación de cejilla en hueso o Tusq con ranuras a medida.',rango:[12000,22000]},
+      {cat:'Estética',nombre:'Relic / envejecido',desc_corta:'Trabajo de envejecido estético.',desc_larga:'Envejecido del acabado, hardware y diapasón. Consultar por alcance.',rango:[30000,60000]},
+    ]
+  },
+  bajo:{
+    basico:[
+      {cat:'Mantención',nombre:'Setup básico',desc_corta:'Alma, carritos, acción, pastillas y limpieza.',desc_larga:'Ajuste del alma, carritos, acción, pastillas y limpieza del diapasón.',rango:[15000,25000]},
+      {cat:'Mantención',nombre:'Setup completo',desc_corta:'Ajuste integral del bajo.',desc_larga:'Alma, acción, octavación, pastillas, limpieza y potenciómetros.',rango:[25000,40000]},
+      {cat:'Trastes',nombre:'Nivelado de trastes',desc_corta:'Empareja los trastes para eliminar el trasteo.',desc_larga:'Nivelado de trastes para corregir desgaste y trasteo. Los trastes de bajo son más demandantes.',rango:[25000,40000]},
+      {cat:'Electrónica',nombre:'Instalación preamp activo',desc_corta:'Montaje de sistema activo.',desc_larga:'Instalación de preamp activo con EQ.',rango:[20000,40000]},
+    ],
+    avanzado:[
+      {cat:'Setup',nombre:'Setup completo',desc_corta:'Truss rod, acción, cejilla, octavación.',desc_larga:'Ajuste completo: cuello, acción, octavación y limpieza.',rango:[25000,40000]},
+      {cat:'Trastes',nombre:'Nivelado + recoronado',desc_corta:'Leveling, crowning y pulido.',desc_larga:'Nivelado, recoronado y pulido. Los trastes de bajo requieren más material y tiempo.',rango:[35000,55000]},
+      {cat:'Trastes',nombre:'Refret completo',desc_corta:'Extracción e instalación de trastes nuevos.',desc_larga:'Trasteo completo con revisión del diapasón.',rango:[70000,110000]},
+      {cat:'Trastes',nombre:'Conversión con trastes → sin trastes',desc_corta:'Extracción de trastes y relleno de ranuras.',desc_larga:'Extracción de todos los trastes y relleno con madera o epóxico.',rango:[45000,70000]},
+      {cat:'Electrónica',nombre:'Re cableado completo',desc_corta:'Revisión y reconexión de la electrónica.',desc_larga:'Revisión y reconexión de conexiones defectuosas.',rango:[18000,30000]},
+    ]
+  },
+  acustico:{
+    basico:[
+      {cat:'Mantención',nombre:'Setup básico',desc_corta:'Alma, acción y limpieza.',desc_larga:'Ajuste del alma, acción en lo posible y limpieza del diapasón.',rango:[15000,25000]},
+      {cat:'Mantención',nombre:'Setup completo',desc_corta:'Alma, acción, cejilla, hueso y limpieza.',desc_larga:'Ajuste completo: alma, acción, cejilla, hueso del puente y limpieza.',rango:[25000,45000]},
+      {cat:'Cejilla',nombre:'Cejilla en hueso (nut)',desc_corta:'Fabricación a medida.',desc_larga:'Fabricación de cejilla en hueso real a medida.',rango:[12000,20000]},
+      {cat:'Reparaciones',nombre:'Reparación de grietas o piezas sueltas',desc_corta:'Pegado y refuerzo de uniones.',desc_larga:'Diagnóstico y reparación de grietas y uniones sueltas. Consultar.',rango:[20000,60000]},
+    ],
+    avanzado:[
+      {cat:'Setup',nombre:'Setup completo',desc_corta:'Truss rod, acción, cejilla, hueso, octavación.',desc_larga:'Setup completo con ajuste de cuello, cejilla y hueso del puente.',rango:[25000,45000]},
+      {cat:'Cejilla',nombre:'Cejilla en hueso (nut)',desc_corta:'Fabricación en hueso bovino a medida.',desc_larga:'Cejilla nueva en hueso bovino con ranuras a medida.',rango:[12000,20000]},
+      {cat:'Electrónica',nombre:'Instalación pastilla undersaddle',desc_corta:'Pastilla piezoeléctrica bajo el hueso.',desc_larga:'Instalación de pastilla piezoeléctrica undersaddle.',rango:[15000,28000]},
+      {cat:'Reparaciones',nombre:'Pegado de puente',desc_corta:'Restitución del puente despegado.',desc_larga:'Limpieza, pegado y prensado del puente.',rango:[20000,35000]},
+      {cat:'Reparaciones',nombre:'Reparación de rajadura',desc_corta:'Pegado y refuerzo de grietas.',desc_larga:'Pegado y refuerzo con parches internos. Varía según tamaño.',rango:[20000,50000]},
+    ]
+  }
+}
+
+async function cargarConfigEditor(){
+  if(!sb)return
+  try{
+    const{data}=await sb.from('configuracion').select('*')
+    if(!data)return
+    const byKey={}; data.forEach(r=>{byKey[r.clave]=r.valor})
+    // Contacto
+    if(byKey.contacto){document.getElementById('ed-wsp').value=byKey.contacto.wsp||'';document.getElementById('ed-ig').value=byKey.contacto.ig||'';document.getElementById('ed-ciudad').value=byKey.contacto.ciudad||''}
+    // Colores
+    if(byKey.colores){const c=byKey.colores;document.getElementById('ed-color-oro').value=c.oro||'#C9A84C';document.getElementById('ed-color-oro-hex').value=c.oro||'#C9A84C';document.getElementById('ed-color-fondo').value=c.fondo||'#0A0A0A';document.getElementById('ed-color-fondo-hex').value=c.fondo||'#0A0A0A'}
+    // Textos
+    if(byKey.textos){const t=byKey.textos;document.getElementById('ed-titulo').value=t.titulo||'';document.getElementById('ed-subtitulo').value=t.subtitulo||'';document.getElementById('ed-descripcion').value=t.descripcion||'';document.getElementById('ed-cta-titulo').value=t.cta_titulo||'';document.getElementById('ed-cta-texto').value=t.cta_texto||''}
+    // Servicios — merge con defaults
+    ;['electrica','bajo','acustico'].forEach(tipo=>{
+      ;['basico','avanzado'].forEach(modo=>{
+        const key=`servicios_${tipo}_${modo}`
+        if(byKey[key])SERVICIOS_COT_DEFAULT[tipo][modo]=byKey[key]
+      })
+    })
+  }catch(e){console.error(e)}
+  renderEditorServicios()
+}
+
+async function guardarSeccion(seccion){
+  if(!sb){alert('Sin conexión a Supabase');return}
+  let clave,valor
+  if(seccion==='contacto'){clave='contacto';valor={wsp:document.getElementById('ed-wsp').value.trim(),ig:document.getElementById('ed-ig').value.trim(),ciudad:document.getElementById('ed-ciudad').value.trim()}}
+  else if(seccion==='colores'){clave='colores';valor={oro:document.getElementById('ed-color-oro').value,fondo:document.getElementById('ed-color-fondo').value}}
+  else if(seccion==='textos'){clave='textos';valor={titulo:document.getElementById('ed-titulo').value.trim(),subtitulo:document.getElementById('ed-subtitulo').value.trim(),descripcion:document.getElementById('ed-descripcion').value.trim(),cta_titulo:document.getElementById('ed-cta-titulo').value.trim(),cta_texto:document.getElementById('ed-cta-texto').value.trim()}}
+  try{await sb.from('configuracion').upsert({clave,valor,updated_at:new Date().toISOString()});mostrarFeedback('fb-'+seccion)}
+  catch(e){alert('Error guardando.')}
+}
+
+async function guardarServicios(){
+  if(!sb){alert('Sin conexión');return}
+  const key=`servicios_${editorTipoActual}_${editorModoActual}`
+  try{await sb.from('configuracion').upsert({clave:key,valor:editorServiciosActual,updated_at:new Date().toISOString()});SERVICIOS_COT_DEFAULT[editorTipoActual][editorModoActual]=[...editorServiciosActual];mostrarFeedback('fb-servicios')}
+  catch(e){alert('Error guardando.')}
+}
+
+function mostrarFeedback(id){const el=document.getElementById(id);if(!el)return;el.classList.add('visible');setTimeout(()=>el.classList.remove('visible'),2500)}
+
+function setEditorTipo(tipo,btn){
+  editorTipoActual=tipo
+  document.querySelectorAll('.editor-tipo-tab').forEach(b=>b.classList.remove('activo'));btn.classList.add('activo')
+  renderEditorServicios()
+}
+
+function setEditorModo(modo){
+  editorModoActual=modo
+  document.getElementById('ed-modo-basico').classList.toggle('activo',modo==='basico')
+  document.getElementById('ed-modo-avanzado').classList.toggle('activo',modo==='avanzado')
+  renderEditorServicios()
+}
+
+const CATS_BY_TIPO={
+  electrica:['Mantención','Trastes','Electrónica','Hardware','Estética','Modificaciones'],
+  bajo:['Mantención','Trastes','Electrónica','Hardware','Estética','Modificaciones'],
+  acustico:['Mantención','Trastes','Cejilla','Electrónica','Reparaciones','Estética']
+}
+
+function renderEditorServicios(){
+  editorServiciosActual=JSON.parse(JSON.stringify(SERVICIOS_COT_DEFAULT[editorTipoActual][editorModoActual]))
+  const list=document.getElementById('editor-servicios-list');list.innerHTML=''
+  editorServiciosActual.forEach((s,idx)=>{
+    const div=document.createElement('div');div.className='editor-servicio-card'
+    const cats=CATS_BY_TIPO[editorTipoActual]||[]
+    const catOptions=cats.map(c=>`<option value="${c}" ${c===s.cat?'selected':''}>${c}</option>`).join('')
+    div.innerHTML=`
+      <div class="srv-label">Categoría</div>
+      <select class="editor-servicio-cat">${catOptions}</select>
+      <div class="srv-label">Nombre del servicio</div>
+      <input type="text" value="${s.nombre}" placeholder="Nombre">
+      <div class="srv-label">Descripción corta</div>
+      <input type="text" value="${s.desc_corta}" placeholder="Descripción corta">
+      <div class="srv-label">Descripción expandida</div>
+      <textarea placeholder="Descripción larga…">${s.desc_larga}</textarea>
+      <div class="srv-label">Rango de precio</div>
+      <div class="precio-row">
+        <input type="text" value="${s.rango[0]}" placeholder="Mínimo">
+        <span style="font-size:.72rem;color:var(--texto-bajo);flex-shrink:0">–</span>
+        <input type="text" value="${s.rango[1]}" placeholder="Máximo">
+        <button class="btn-rm" onclick="eliminarServicioCot(${idx})" title="Eliminar">✕</button>
+      </div>`
+    const inputs=div.querySelectorAll('input,textarea,select')
+    inputs[0].addEventListener('change',e=>{editorServiciosActual[idx].cat=e.target.value})
+    inputs[1].addEventListener('input',e=>{editorServiciosActual[idx].nombre=e.target.value})
+    inputs[2].addEventListener('input',e=>{editorServiciosActual[idx].desc_corta=e.target.value})
+    inputs[3].addEventListener('input',e=>{editorServiciosActual[idx].desc_larga=e.target.value})
+    inputs[4].addEventListener('input',e=>{editorServiciosActual[idx].rango[0]=parseInt(e.target.value.replace(/\D/g,''))||0})
+    inputs[5].addEventListener('input',e=>{editorServiciosActual[idx].rango[1]=parseInt(e.target.value.replace(/\D/g,''))||0})
+    list.appendChild(div)
   })
 }
 
-// ══════════════════════════════════════════════════
-// NAV
-// ══════════════════════════════════════════════════
-function switchNav(id) {
-  document.querySelectorAll('.nav-btn').forEach((b,i) => {
-    b.classList.toggle('activo', ['nueva','historial','config'][i] === id)
-  })
-  document.querySelectorAll('.panel').forEach(p => p.classList.remove('activo'))
-  document.getElementById('panel-' + id).classList.add('activo')
-  if (id === 'historial') renderHistorial()
-  if (id === 'config') renderConfig()
+function eliminarServicioCot(idx){if(!confirm('¿Eliminar este servicio?'))return;editorServiciosActual.splice(idx,1);renderEditorServicios()}
+
+function agregarServicioCotizador(){
+  editorServiciosActual.push({cat:CATS_BY_TIPO[editorTipoActual][0]||'Otro',nombre:'Nuevo servicio',desc_corta:'Descripción corta',desc_larga:'Descripción detallada del servicio.',rango:[10000,20000]})
+  renderEditorServicios()
+  document.getElementById('editor-servicios-list').lastElementChild?.scrollIntoView({behavior:'smooth'})
 }
 
-// ══════════════════════════════════════════════════
-// RESET
-// ══════════════════════════════════════════════════
-function confirmarReset() {
-  if (confirm('¿Limpiar todo para nueva pega?')) resetear()
+// ── NAV ───────────────────────────────────────────────────────
+function switchNav(id){
+  document.querySelectorAll('.nav-btn').forEach((b,i)=>{b.classList.toggle('activo',['nueva','cotizaciones','historial','servicios','editor'][i]===id)})
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('activo'))
+  document.getElementById('panel-'+id).classList.add('activo')
+  if(id==='historial')renderHistorial()
+  if(id==='servicios')renderConfig()
+  if(id==='cotizaciones')renderCotizaciones()
+  if(id==='editor'){cargarConfigEditor()}
 }
 
-function resetear() {
-  document.querySelectorAll('#secciones-servicios .servicio').forEach(s => {
-    const cb = s.querySelector('input[type="checkbox"]')
-    if (cb) { cb.checked = false; s.classList.remove('activo') }
-  })
-  document.getElementById('cliente').value      = ''
-  document.getElementById('instrumento').value  = ''
-  document.getElementById('fechaRecibido').value = new Date().toISOString().split('T')[0]
-  document.getElementById('fechaEntrega').value  = ''
-  document.getElementById('tiempoExtra').value   = 0
-  document.getElementById('notas').value         = ''
-  customServicios = []; piezas = []; seccionNotas = {}
-  renderCustom(); renderPiezas()
-  setTipo('electrica')
-  calcular()
+// ── RESET ─────────────────────────────────────────────────────
+function confirmarReset(){if(confirm('¿Limpiar todo?'))resetear()}
+function resetear(){
+  document.querySelectorAll('#secciones-servicios .servicio').forEach(s=>{const cb=s.querySelector('input[type="checkbox"]');if(cb){cb.checked=false;s.classList.remove('activo')}})
+  document.getElementById('cliente').value='';document.getElementById('instrumento').value=''
+  document.getElementById('fechaRecibido').value=new Date().toISOString().split('T')[0]
+  document.getElementById('fechaEntrega').value='';document.getElementById('tiempoExtra').value=0
+  document.getElementById('notas').value='';customServicios=[];piezas=[];seccionNotas={}
+  renderCustom();renderPiezas();setTipo('electrica');calcular()
 }
 
-// ══════════════════════════════════════════════════
-// INIT
-// ══════════════════════════════════════════════════
-document.addEventListener('input', e => {
-  if (!e.target.closest('#panel-config') && !e.target.closest('.modal')) calcular()
-})
-
-document.getElementById('fechaRecibido').value = new Date().toISOString().split('T')[0]
-
-renderSecciones()
-renderCustom()
-renderPiezas()
-calcular()
-
-// Cargar historial de nube si hay conexión
-cargarHistorialNube()
+// ── INIT ──────────────────────────────────────────────────────
+document.addEventListener('input',e=>{if(!e.target.closest('#panel-servicios')&&!e.target.closest('#panel-editor')&&!e.target.closest('.modal'))calcular()})
+document.getElementById('fechaRecibido').value=new Date().toISOString().split('T')[0]
+renderSecciones();renderCustom();renderPiezas();calcular();cargarHistorialNube()
 </script>
 </body>
 </html>

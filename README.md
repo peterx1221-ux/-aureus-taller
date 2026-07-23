@@ -1,88 +1,79 @@
-# Aureus · Taller
+# Aureus · Taller + Cotizador
 
-App de gestión de pegas para luthería. Funciona en cualquier dispositivo desde una URL.
+Dos apps conectadas a la misma base de datos Supabase.
 
 ---
 
-## Setup en 3 pasos
-
-### 1. Supabase (base de datos)
-
-1. Ve a [supabase.com](https://supabase.com) → crear cuenta → New Project
-2. Pon el nombre que quieras, elige una región (cualquiera)
-3. Una vez creado, ve a **SQL Editor** y ejecuta esto:
+## SQL a ejecutar en Supabase (copiar todo y ejecutar de una vez)
 
 ```sql
 create table pegas (
   id bigserial primary key,
   created_at timestamptz default now(),
-  tipo text,
-  cliente text,
-  instrumento text,
-  fecha_recibido date,
-  fecha_entrega date,
-  horas numeric,
-  mo numeric,
-  partes_inc numeric,
-  partes_ref numeric,
-  total numeric,
-  vh numeric,
-  activos jsonb,
-  notas text,
-  piezas jsonb,
-  seccion_notas jsonb
+  tipo text, cliente text, instrumento text,
+  fecha_recibido date, fecha_entrega date,
+  horas numeric, mo numeric, partes_inc numeric,
+  partes_ref numeric, total numeric, vh numeric,
+  activos jsonb, notas text, piezas jsonb, seccion_notas jsonb
 );
 
--- Acceso público de lectura/escritura (solo tú usas esto)
+create table cotizaciones (
+  id bigserial primary key,
+  created_at timestamptz default now(),
+  tipo text, modo text, servicios jsonb,
+  min_total numeric, max_total numeric,
+  estado text default 'pendiente'
+);
+
+create table configuracion (
+  clave text primary key,
+  valor jsonb,
+  updated_at timestamptz default now()
+);
+
 alter table pegas enable row level security;
+alter table cotizaciones enable row level security;
+alter table configuracion enable row level security;
+
 create policy "allow all" on pegas for all using (true) with check (true);
-```
-
-4. Ve a **Project Settings → API** y copia:
-   - `Project URL`
-   - `anon public` key
-
-5. Abre `index.html` y reemplaza al principio del script:
-```js
-const SUPABASE_URL = 'https://xxxx.supabase.co'   // ← tu URL
-const SUPABASE_KEY = 'eyJhbGc...'                   // ← tu anon key
+create policy "allow all" on cotizaciones for all using (true) with check (true);
+create policy "allow all" on configuracion for all using (true) with check (true);
 ```
 
 ---
 
-### 2. GitHub
+## Deploy
 
-1. Ve a [github.com](https://github.com) → crear cuenta → New repository
-2. Nombre: `aureus-taller` (o el que quieras)
-3. Sube los archivos de esta carpeta (arrastra y suelta en la web de GitHub)
+### 1. Supabase
+1. supabase.com → New Project
+2. SQL Editor → pegar y ejecutar el SQL de arriba
+3. Settings → API → copiar Project URL y anon key
+4. Reemplazar en ambos index.html (ya vienen con las credenciales correctas si las configuraste antes)
+
+### 2. GitHub + Vercel (repetir para cada carpeta)
+
+**aureus-taller:**
+1. GitHub → New repo → `aureus-taller`
+2. Subir los 3 archivos de la carpeta
+3. Vercel → New Project → importar repo → Deploy
+
+**aureus-cotizador:**
+1. GitHub → New repo → `aureus-cotizador`
+2. Subir los 2 archivos de la carpeta
+3. Vercel → New Project → importar repo → Deploy
+
+### 3. Configurar desde el taller
+Una vez desplegado, entra al taller → tab **Editor** → completa:
+- WhatsApp (tu número real)
+- Instagram (tu @)
+- Textos del hero y CTA
+- Colores si quieres cambiarlos
+- Servicios del cotizador
+
+Los cambios se guardan en Supabase y el cotizador los muestra al instante.
 
 ---
 
-### 3. Vercel
+## Actualizar
 
-1. Ve a [vercel.com](https://vercel.com) → crear cuenta con tu GitHub
-2. New Project → importa el repo `aureus-taller`
-3. Deploy → listo
-
-Tu app queda en una URL tipo `aureus-taller.vercel.app`
-
----
-
-## Actualizar la app
-
-1. Edita `index.html` en tu PC
-2. Sube el archivo actualizado a GitHub (reemplaza el anterior)
-3. Vercel lo detecta y despliega automáticamente en segundos
-
-El celu y el PC siempre cargan la última versión sin hacer nada.
-
----
-
-## Estructura
-
-```
-aureus-taller/
-  index.html     ← toda la app
-  vercel.json    ← config de deploy
-  README.md      ← este archivo
-```
+Edita el archivo → sube a GitHub → Vercel deploya automático en segundos.
